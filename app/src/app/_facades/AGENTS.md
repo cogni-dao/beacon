@@ -77,3 +77,5 @@ pnpm typecheck
 
 - Underscore prefix signals internal app code (not routes)
 - Facades provide streaming variants when needed
+
+`agent-access.server.ts` mounts the released access HTTP cores with node authentication, canonical session Origin, DAO-admin checks, and no-store responses.

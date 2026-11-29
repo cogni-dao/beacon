@@ -16,6 +16,8 @@
  * @public
  */
 
+import { SAFE_METHODS } from "@cogni/agent-grants";
+import { sessionMutationOrigin } from "./request-origin";
 import type { SessionUser } from "@cogni/node-shared";
 import { type NextRequest, NextResponse } from "next/server";
 import type { Container } from "@/bootstrap/container";
@@ -200,6 +202,34 @@ export function wrapRouteHandlerWithLogging<TContext = unknown>(
               { status: responseStatus }
             );
             return response;
+          }
+
+          if (sessionUser) {
+            const { resolveAgentAuthority, routeAuthorityId } = await import("@/bootstrap/agent-authority");
+            const via = request.headers.get("authorization")?.toLowerCase().startsWith("bearer ")
+              ? "bearer" : "session";
+            const refuse = (error: string, status: number) => {
+              responseStatus = status;
+              return NextResponse.json({ error }, { status, headers: { "cache-control": "no-store" } });
+            };
+            const toolId = routeAuthorityId(options.routeId);
+            if (toolId) {
+              // Browser writes must name this deployment's canonical Origin. Bearer identity
+              // was already verified by the route's resolver; neither path grants authority.
+              if (via === "session" && !SAFE_METHODS.has(request.method.toUpperCase())) {
+                const origin = sessionMutationOrigin(request);
+                if (origin !== "allow") return refuse(origin === "unavailable" ? "authz_unavailable" : "forbidden", origin === "unavailable" ? 503 : 403);
+              }
+              try {
+                const decision = await resolveAgentAuthority().authorizeRoute({
+                  toolId, routeId: options.routeId, userId: sessionUser.id, via,
+                });
+                if (decision.decision !== "allow")
+                  return refuse(decision.code, decision.code === "authz_unavailable" ? 503 : 403);
+              } catch {
+                return refuse("authz_unavailable", 503);
+              }
+            }
           }
 
           // Safe cast: for mode "required", the guard above returns 401 if null.

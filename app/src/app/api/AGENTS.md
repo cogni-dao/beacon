@@ -109,3 +109,5 @@ curl -X POST http://localhost:3000/api/v1/chat/completions \
 ## Notes
 
 - v1 API prefix for versioned product routes
+
+Access lifecycle: `/api/v1/agent/access-requests`, `/agent/me`, `/admin/ai-access` (+ `/preview`), and `/agent-access/mine` (+ `/preview`) mount agent-grants/http; session mutations require canonical Origin; admin calls recheck DAO authority.

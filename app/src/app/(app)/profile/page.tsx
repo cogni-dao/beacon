@@ -25,6 +25,7 @@ import { authOptions } from "@/auth";
 import { PageSkeleton } from "@/components";
 import { getServerSessionUser } from "@/lib/auth/server";
 
+import { AccountAccessView } from "./access-view";
 import { ProfileView } from "./view";
 
 export const dynamic = "force-dynamic";
@@ -36,10 +37,13 @@ async function ProfileWithServerData(): Promise<ReactElement> {
     .map((provider) => provider.id)
     .filter((id) => id !== "credentials");
   return (
+    <>
     <ProfileView
       initialProfile={initialProfile}
       initialProviders={initialProviders}
     />
+    <AccountAccessView />
+    </>
   );
 }
 
