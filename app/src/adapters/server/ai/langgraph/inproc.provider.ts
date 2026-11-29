@@ -44,6 +44,7 @@ import {
   type InProcRunnerOptions,
   type ToolExecFn,
 } from "@cogni/shared-langgraph-graphs";
+import type { InProcProviderDeps } from "@cogni/shared-langgraph-graphs/inproc";
 import { trace } from "@opentelemetry/api";
 import type { Logger } from "pino";
 import {
@@ -127,6 +128,7 @@ export class LangGraphInProcProvider implements GraphExecutorPort {
       readonly publishedToolIds: readonly string[];
       readonly guardDeps?: Omit<GuardDeps, "runAs">;
     } = { resolvePrincipal: async () => null, publishedToolIds: [] },
+    private readonly programs: Pick<InProcProviderDeps<LlmToolDefinition>, "sourceContext" | "persistence"> = {},
   ) {
     this.log = makeLogger({ component: "LangGraphInProcProvider" });
     this.boundToolMap = new Map(nodeBundle.map((bt) => [bt.contract.name, bt]));
@@ -451,6 +453,8 @@ export class LangGraphInProcProvider implements GraphExecutorPort {
 
       const result = createInProcGraphRunner({
         createGraph: entry.graphFactory,
+        ...(entry.program && this.programs.sourceContext ? { sourceContext: await this.programs.sourceContext(true) } : {}),
+        ...(entry.program && this.programs.persistence ? { persistence: await this.programs.persistence() } : {}),
         ...(entry.program
           ? { program: entry.program, trustedProgramId: entry.program }
           : {}),

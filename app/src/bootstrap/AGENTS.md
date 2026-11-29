@@ -120,3 +120,5 @@ Evaluation adoption: `evaluation-work-items.ts` delegates content/lease composit
 
 - System installers moved to scripts/bootstrap/
 - Focus on runtime composition only
+
+`agent-authority.ts` composes the released tool authority and route twins. HTTP doors call authorizeRoute before effects. `http/request-origin.ts` checks the configured canonical deployment Origin for session mutations.

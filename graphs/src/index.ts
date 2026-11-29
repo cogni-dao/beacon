@@ -3,12 +3,10 @@ import {
   LANGGRAPH_GRAPH_IDS as LOCAL_IDS,
 } from "@cogni/langgraph-graphs";
 import { LANGGRAPH_CATALOG as SHARED_CATALOG } from "@cogni/shared-langgraph-graphs";
+import { createNodeCatalog } from "@cogni/shared-langgraph-graphs/inproc";
 
 export * from "@cogni/langgraph-graphs/graphs";
 
-const prioritizer = SHARED_CATALOG["work-prioritizer"];
-if (!prioritizer)
-  throw new Error("Shared evaluation package lacks work-prioritizer");
 type NodeCatalogEntry = (typeof LOCAL_CATALOG)[string] & {
   readonly principal?: string;
 };
@@ -17,7 +15,7 @@ function actsAsNodeAi(name: string): NodeCatalogEntry {
   if (!entry) throw new Error(`Missing Beacon graph: ${name}`);
   return { ...entry, principal: "node-ai" };
 }
-export const LANGGRAPH_CATALOG: Readonly<Record<string, NodeCatalogEntry>> = {
+const productCatalog = {
   ...LOCAL_CATALOG,
   brain: actsAsNodeAi("brain"),
   content: actsAsNodeAi("content"),
@@ -25,9 +23,15 @@ export const LANGGRAPH_CATALOG: Readonly<Record<string, NodeCatalogEntry>> = {
   "autoresearch-syntropy-loop": actsAsNodeAi("autoresearch-syntropy-loop"),
   "autoresearch-registry-swarm": actsAsNodeAi("autoresearch-registry-swarm"),
   "operating-review": actsAsNodeAi("operating-review"),
-  "work-prioritizer": prioritizer,
 };
+export const LANGGRAPH_CATALOG = createNodeCatalog(SHARED_CATALOG, {
+  omit: Object.keys(SHARED_CATALOG).filter(
+    (name) => name !== "cogni" && name !== "work-prioritizer",
+  ),
+  add: productCatalog,
+});
 export const LANGGRAPH_GRAPH_IDS = {
   ...LOCAL_IDS,
+  cogni: "langgraph:cogni" as const,
   "work-prioritizer": "langgraph:work-prioritizer" as const,
 };

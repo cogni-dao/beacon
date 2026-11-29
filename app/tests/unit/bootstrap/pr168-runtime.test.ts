@@ -549,3 +549,10 @@ describe("Beacon product permissions", () => {
     expect(result.execute).not.toHaveBeenCalled();
   });
 });
+
+
+it("mounts Beacon's real work write twins under their published scopes", async () => {
+  const { routeAuthorityId } = await vi.importActual<typeof import("@/bootstrap/agent-authority")>("@/bootstrap/agent-authority");
+  expect(routeAuthorityId("work.items.patch")).toBe("core__work_item_update");
+  expect(routeAuthorityId("work.items.artifacts.create")).toBe("core__work_item_artifact_record");
+});

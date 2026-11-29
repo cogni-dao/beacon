@@ -44,6 +44,7 @@ import {
 } from "@cogni/langgraph-graphs";
 import { COGNI_SYSTEM_PRINCIPAL_USER_ID } from "@cogni/node-shared";
 import { LANGGRAPH_CATALOG } from "@cogni/node-template-graphs";
+import { createMemoryPersistence, resolveNodeSourceContext, requiresInProcess } from "@cogni/shared-langgraph-graphs/inproc";
 import { trace } from "@opentelemetry/api";
 import {
   type CompletionStreamFn,
@@ -62,6 +63,7 @@ import type {
   ModelProviderResolverPort,
   PreflightCreditCheckFn,
 } from "@/ports";
+import { getNodeMission } from "@/shared/config/repoSpec.server";
 import { serverEnv } from "@/shared/env";
 import { makeLogger } from "@/shared/observability";
 import { resolveAgentAuthority } from "./agent-authority";
@@ -80,7 +82,7 @@ import {
  * Per UNIFIED_GRAPH_EXECUTOR: all graph execution flows through GraphExecutorPort.
  * Per ROUTING_BY_NAMESPACE_ONLY: NamespaceGraphRouter routes by graphId namespace via Map.
  * Per CATALOG_SINGLE_SOURCE_OF_TRUTH: Provider imports catalog from @cogni/langgraph-graphs.
- * Per MUTUAL_EXCLUSION: Register exactly one langgraph provider (InProc XOR Dev) based on env.
+ * Per ROUTING_GUARD: Register one dispatcher; scoped and program graphs always stay in process.
  *
  * Architecture boundary: Facade calls this factory (app → bootstrap),
  * factory creates router (bootstrap → adapters). Facade never imports adapters.
@@ -98,16 +100,22 @@ export function createGraphExecutor(
 ): GraphExecutorPort {
   const deps = resolveAiAdapterDeps(userId);
 
-  // Per MUTUAL_EXCLUSION: choose provider based on LANGGRAPH_DEV_URL env
+  // Always construct in-process authority; Dev is eligible only for unscoped plain graphs.
   const devUrl = serverEnv().LANGGRAPH_DEV_URL;
-  const langGraphProvider = devUrl
-    ? createDevProvider(devUrl)
-    : createInProcProvider(deps, completionStreamFn);
+  const inproc = createInProcProvider(deps, completionStreamFn);
+  const dev = devUrl ? createDevProvider(devUrl) : undefined;
+  const langGraphProvider: GraphExecutorPort = {
+    runGraph(req, ctx) {
+      const entry = LANGGRAPH_CATALOG[req.graphId.slice("langgraph:".length)];
+      return (dev && entry && !requiresInProcess(entry, CORE_TOOL_BUNDLE as unknown as Parameters<typeof requiresInProcess>[1])
+        ? dev : inproc).runGraph(req, ctx);
+    },
+  };
 
   // Build namespace → provider map
   const env = serverEnv();
   // Both LangGraphInProcProvider and LangGraphDevProvider expose providerId
-  const providerId = (langGraphProvider as LangGraphInProcProvider).providerId;
+  const providerId = "langgraph";
   const providers = new Map<string, GraphExecutorPort>([
     [providerId, langGraphProvider],
     ["sandbox", new LazySandboxGraphProvider(env.LITELLM_MASTER_KEY)],
@@ -583,6 +591,13 @@ function createInProcProvider(
     {
       ...resolveAgentAuthority(),
       publishedToolIds: PUBLISHED_TOOL_IDS,
+    },
+    {
+      sourceContext: (required) => resolveNodeSourceContext(
+        required, container.nodeId, serverEnv().APP_BASE_URL, getNodeMission(),
+        serverEnv().APP_BUILD_SHA, container.knowledgeStorePort,
+      ),
+      persistence: createMemoryPersistence,
     },
   );
 }

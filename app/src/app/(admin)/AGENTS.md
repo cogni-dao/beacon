@@ -88,3 +88,5 @@ admin-only surfaces in one role-gated shell.
 - `AdminShell` mirrors `(app)/layout.tsx` so admin and app routes share
   the same sidebar + topbar visuals; the auth guard is the only
   meaningful divergence.
+
+`/admin/ai-access` mounts the released AgentAccessSection. Its API independently checks bound-wallet DAO admin authority before list, preview, grant, deny or revoke.

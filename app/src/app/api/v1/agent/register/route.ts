@@ -17,11 +17,11 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { users } from "@cogni/db-schema";
 import { registerAgentOperation } from "@cogni/node-contracts";
 import { NextResponse } from "next/server";
 import { issueAgentApiKey } from "@/app/_lib/auth/request-identity";
-import { getContainer, resolveServiceDb } from "@/bootstrap/container";
+import { getContainer } from "@/bootstrap/container";
+import { resolveAgentAuthority } from "@/bootstrap/agent-authority";
 import { wrapRouteHandlerWithLogging } from "@/bootstrap/http";
 
 export const runtime = "nodejs";
@@ -35,14 +35,11 @@ export const POST = wrapRouteHandlerWithLogging(
     }
     const input = parsed.data;
 
-    const db = resolveServiceDb();
+    const authority = resolveAgentAuthority();
+    if (await authority.nameTaken(input.name)) return NextResponse.json({ error: "name_taken" }, { status: 409 });
     const id = randomUUID();
 
-    await db.insert(users).values({
-      id,
-      name: input.name,
-      walletAddress: null,
-    });
+    await authority.registerAgent({ userId: id, name: input.name });
 
     const container = getContainer();
     const billingAccount =
