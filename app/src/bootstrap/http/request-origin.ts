@@ -4,9 +4,9 @@ import { serverEnv } from "@/shared/env";
 export function sessionMutationOrigin(
   request: Request,
 ): "allow" | "forbidden" | "unavailable" {
-  const base = serverEnv().APP_BASE_URL;
-  if (!base) return "unavailable";
   try {
+    const base = serverEnv().APP_BASE_URL;
+    if (!base) return "unavailable";
     return request.headers.get("origin") === new URL(base).origin
       ? "allow"
       : "forbidden";

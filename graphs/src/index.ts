@@ -6,6 +6,7 @@ import { LANGGRAPH_CATALOG as SHARED_CATALOG } from "@cogni/shared-langgraph-gra
 import { createNodeCatalog } from "@cogni/shared-langgraph-graphs/inproc";
 
 export * from "@cogni/langgraph-graphs/graphs";
+export { createCogniGraph, createCogniProgram } from "@cogni/shared-langgraph-graphs/graphs";
 
 type NodeCatalogEntry = (typeof LOCAL_CATALOG)[string] & {
   readonly principal?: string;

@@ -60,6 +60,20 @@ vi.mock("@/shared/config", () => ({
   getNodeId: () => "node_template",
 }));
 
+// A canonical browser Origin and the real published own-data decision are prerequisites
+// to the credit-gate assertions. Neither a balance fixture nor a session bypasses the door.
+vi.mock("@/shared/env", () => ({ serverEnv: () => ({ APP_BASE_URL: "https://beacon.example" }) }));
+vi.mock("@/bootstrap/agent-authority", async (loadOriginal) => {
+  const actual = await loadOriginal<typeof import("@/bootstrap/agent-authority")>();
+  const { authorizeCaller } = await import("@cogni/agent-grants");
+  const { scheduleManageContract } = await import("@cogni/ai-tools");
+  return { ...actual, resolveAgentAuthority: () => ({
+    authorizeRoute: (input: { userId: string; via: "bearer" | "session" }) => authorizeCaller({
+      hasLiveRole: async () => false,
+    } as Parameters<typeof authorizeCaller>[0], async () => "denied", { ...input, requires: scheduleManageContract.requires }),
+  }) };
+});
+
 // Import after mocks
 import { getSessionUser } from "@/app/_lib/auth/session";
 import * as appHandler from "@/app/api/v1/schedules/route";
@@ -108,6 +122,7 @@ describe("POST /api/v1/schedules - Credit Gate Removed", () => {
       }) => {
         const response = await fetch({
           method: "POST",
+          headers: { origin: "https://beacon.example" },
           body: JSON.stringify(VALID_SCHEDULE_BODY),
         });
 
@@ -130,6 +145,7 @@ describe("POST /api/v1/schedules - Credit Gate Removed", () => {
       }) => {
         const response = await fetch({
           method: "POST",
+          headers: { origin: "https://beacon.example" },
           body: JSON.stringify({
             ...VALID_SCHEDULE_BODY,
             input: { messages: [] }, // no model field

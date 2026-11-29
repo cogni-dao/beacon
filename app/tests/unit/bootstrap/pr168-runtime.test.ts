@@ -556,3 +556,12 @@ it("mounts Beacon's real work write twins under their published scopes", async (
   expect(routeAuthorityId("work.items.patch")).toBe("core__work_item_update");
   expect(routeAuthorityId("work.items.artifacts.create")).toBe("core__work_item_artifact_record");
 });
+
+it("exports shared cogni alongside Beacon's product catalog", async () => {
+  const node = await vi.importActual<typeof import("@cogni/node-template-graphs")>("@cogni/node-template-graphs");
+  expect(node.createCogniGraph).toBeTypeOf("function");
+  expect(node.LANGGRAPH_GRAPH_IDS.cogni).toBe("langgraph:cogni");
+  expect(node.LANGGRAPH_CATALOG.cogni).toMatchObject({ program: "cogni", principal: "node-ai" });
+  expect(node.LANGGRAPH_CATALOG["work-prioritizer"]).toMatchObject({ program: "work-review", principal: "prioritizer" });
+  expect(node.LANGGRAPH_CATALOG.content?.principal).toBe("node-ai");
+});

@@ -421,8 +421,8 @@ export class LangGraphInProcProvider implements GraphExecutorPort {
           this.identity.publishedToolIds.includes(bt.contract.name),
         )
         .map((bt) => bt.contract);
-      // The public JSON-schema seam is the product boundary. graphs0.11 drops
-      // inputSchema here; activation waits for the package-owned repair.
+      // Product contracts retain their native compiler. The released 0.12.1
+      // runner forwards these raw input schemas to model-facing tools.
       const productSpecs = catalogTools
         .filter(
           (bt) => !this.identity.publishedToolIds.includes(bt.contract.name),

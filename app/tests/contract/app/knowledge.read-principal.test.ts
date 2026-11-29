@@ -9,7 +9,7 @@
  *   guard that 403'd every bearer browse request.
  * Scope: Exercises the four GET read routes with an `Authorization: Bearer`
  *   header against a seeded fake store. Does not test write/contribution paths.
- * Invariants: a bearer-bearing read returns 200 (never 403); link-pulling
+ * Invariants: a bearer with the explicit knowledge:read fixture role returns 200; link-pulling
  *   (graph edges) is reachable by agents.
  * Side-effects: none (container + auth mocked, fake in-memory store)
  * Links: src/app/api/v1/knowledge, https://node-template.cognidao.org/knowledge/knowledge-write-contract
@@ -52,6 +52,20 @@ vi.mock("@/bootstrap/container", () => ({
 vi.mock("@/app/_lib/auth/session", () => ({
   getSessionUser: vi.fn().mockResolvedValue(TEST_SESSION_USER_1),
 }));
+
+// The fixture principal has an explicit knowledge:read role; identity alone grants nothing.
+// Keep the real route map and public decision function, replacing only the store boundary.
+vi.mock("@/bootstrap/agent-authority", async (loadOriginal) => {
+  const actual = await loadOriginal<typeof import("@/bootstrap/agent-authority")>();
+  const { authorizeCaller, composeAgentRoutes } = await import("@cogni/agent-grants");
+  const requires = composeAgentRoutes().routeOnlyCapabilities["knowledge.read"]?.requires;
+  if (!requires) throw new Error("missing published knowledge read declaration");
+  return { ...actual, resolveAgentAuthority: () => ({
+    authorizeRoute: (input: { userId: string; via: "bearer" | "session" }) => authorizeCaller({
+      hasLiveRole: async (principal: string, scope: string) => principal === TEST_SESSION_USER_1.id && scope === "knowledge:read",
+    } as Parameters<typeof authorizeCaller>[0], async () => "denied", { ...input, requires }),
+  }) };
+});
 
 import * as entryHandler from "@/app/api/v1/knowledge/[id]/route";
 import * as domainsHandler from "@/app/api/v1/knowledge/domains/route";
