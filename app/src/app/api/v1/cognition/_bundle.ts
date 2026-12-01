@@ -57,8 +57,9 @@ export const SESSION_BOOTSTRAP_INVARIANTS: readonly string[] = [
 	"FOCUS. ONE work item and ONE node per session. Work only a triaged item: scored, goal-linked, with `moves` or a recorded measurement gap. Pick from the top five by rank, or take the item the CEO named. Every Goal you propose serves one active node goal and names the KPI it moves. Its Done when includes that KPI's reading after release. If no KPI fits, record the gap and propose one through the operator's `metrics-expert` guide first. The item is your plan: claim it and keep its Done when checklist current. The item's status gates the allowed action. Triage new work before anything else.",
 	"PROVE. Ship the smallest change that moves the KPI, the same day. Done is a PASS /validate-candidate scorecard at the exact build SHA. Then read the moved KPI on production after one metric window, against its pinned baseline. Tests are CI hygiene, never proof.",
 	"Ship via PR: branch → CI green → flight to candidate → /validate-candidate → operator merge → promote. Watch each async gate with <watch-gate> below.",
-	// Old work-queue and recall text the composer has no slot for (task.0223
-	// L1, L3–L7). It stays here until the orientation serves it.
+	// These six lines come from beacon's old session-bundle composer. The shared
+	// composer has no slot for them, so they are kept here as tooling invariants
+	// until beacon's orientation serves them (task.0225 follow-up). Then delete.
 	"Your items live in THIS node's store — each node owns its own `knowledge_<slug>` database, so there is no central ledger to fall back to.",
 	"File a work item with `POST /api/v1/work/items`: the server allocates the id, never send one.",
 	"`status` ∈ needs_triage|needs_research|needs_design|needs_design_review|needs_implement|needs_implementation_review|needs_validation|needs_merge|needs_closeout|done|blocked(legacy)|cancelled. There is no `in_progress`.",

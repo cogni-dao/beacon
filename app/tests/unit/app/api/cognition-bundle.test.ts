@@ -120,8 +120,14 @@ describe("renderBundleMarkdown", () => {
 		expect(markdown).toContain("409 `gate_unmet`");
 		expect(markdown).toContain("`done` comes from the closeout artifact, never from the merge");
 		expect(markdown).toContain('`{op:"cite", citingId, citedId, citationType}`');
-		// Carried lines are paths, never an origin baked into the constant.
-		expect(SESSION_BOOTSTRAP_INVARIANTS.join("\n")).not.toContain("${origin}");
+		// Carried lines are relative paths: no invariant bakes in an origin.
+		for (const line of SESSION_BOOTSTRAP_INVARIANTS) {
+			expect(line).not.toMatch(/https?:\/\//);
+		}
+		// The three directive slots render from the adapter.
+		expect(markdown).toContain("Recall the hub");
+		expect(markdown).toContain("refine in place > write new");
+		expect(markdown).toContain("Adopt over create.");
 	});
 
 	it("links the lean goals read and drops the flat skills table (task.0223)", () => {
