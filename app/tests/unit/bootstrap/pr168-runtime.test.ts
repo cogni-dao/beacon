@@ -378,7 +378,12 @@ describe("Beacon product permissions", () => {
       (t) => t.contract.name === "core__broadcast_post",
     );
     if (!product) throw new Error("actual broadcast missing");
-    const execute = vi.fn().mockResolvedValue({ ideaKey: "idea", results: [] });
+    const decisions: Array<{ payer?: string | null; account?: string | null }> = [];
+    const seenBilling: string[] = [];
+    const execute = vi.fn().mockImplementation(async () => {
+      seenBilling.push(getExecutionScope().billing.billingAccountId);
+      return { ideaKey: "idea", results: [] };
+    });
     const { createBroadcastPostImplementation } = await import(
       "@cogni/beacon-ai-tools"
     );
@@ -480,6 +485,7 @@ describe("Beacon product permissions", () => {
             return fn(store);
           },
           adminCheck: async () => "denied",
+          onDecision: (event) => decisions.push(event),
         },
       },
     );
@@ -499,7 +505,7 @@ describe("Beacon product permissions", () => {
     for await (const _event of result.stream) {
       /* drain */
     }
-    return { execute, shown, accountOf, final: await result.final };
+    return { execute, shown, accountOf, decisions, seenBilling, final: await result.final };
   }
 
   it("offers and executes broadcast for the actual owner and approved principal, independently of payer", async () => {
@@ -508,6 +514,10 @@ describe("Beacon product permissions", () => {
     expect(result.shown).toEqual(["core__broadcast_post"]);
     expect(result.execute).toHaveBeenCalledOnce();
     expect(result.execute.mock.calls[0]?.[0].accountId).toBe("owned");
+    expect(result.seenBilling).toEqual(["payer"]);
+    expect(result.decisions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ payer: "payer", account: "owned" }),
+    ]));
     expect(result.final.ok).toBe(true);
   });
   it.each([{ grant: false }, { account: null }, { subject: null }])(
@@ -530,8 +540,7 @@ describe("Beacon product permissions", () => {
       expect(result.shown).toEqual(["core__broadcast_post"]);
       expect(result.execute).not.toHaveBeenCalled();
       expect(JSON.parse(result.final.content ?? "{}")).toMatchObject({
-        code: "policy_denied",
-        retryable: false,
+        receipt: { code: "policy_denied", retryable: false },
       });
     },
   );
@@ -540,8 +549,7 @@ describe("Beacon product permissions", () => {
     expect(result.shown).toEqual(["core__broadcast_post"]);
     expect(result.execute).not.toHaveBeenCalled();
     expect(JSON.parse(result.final.content ?? "{}")).toMatchObject({
-      code: "authz_unavailable",
-      retryable: false,
+      receipt: { code: "authz_unavailable", retryable: false },
     });
   });
   it("never executes during an owner-store outage", async () => {
@@ -564,4 +572,19 @@ it("exports shared cogni alongside Beacon's product catalog", async () => {
   expect(node.LANGGRAPH_CATALOG.cogni).toMatchObject({ program: "cogni", principal: "node-ai" });
   expect(node.LANGGRAPH_CATALOG["work-prioritizer"]).toMatchObject({ program: "work-review", principal: "prioritizer" });
   expect(node.LANGGRAPH_CATALOG.content?.principal).toBe("node-ai");
+});
+
+it("forwards provider token caps and secret masking to the completion boundary", async () => {
+  const { InProcCompletionUnitAdapter } = await import("@/adapters/server/ai/inproc-completion-unit.adapter");
+  const completion = vi.fn(async () => ({
+    stream: (async function* () { yield { type: "done" as const }; })(),
+    final: Promise.resolve({ ok: true as const, requestId: "run-1", content: "ok" }),
+  }));
+  const adapter = new InProcCompletionUnitAdapter({ llmService: {} as never, accountService: {} as never, clock: {} as never, aiTelemetry: {} as never, langfuse: undefined, nodeId: "node" }, completion);
+  const result = runInScope({ billing, llmService: {} as never, usageSource: "litellm" }, () => adapter.executeCompletionUnit({
+    messages: [], model: "test", runContext: { runId: "run-1", attempt: 0, graphId: "langgraph:fixture" }, maxTokens: 8192, maskContent: true,
+  }));
+  for await (const _event of result.stream) { /* drain */ }
+  await result.final;
+  expect(completion).toHaveBeenCalledWith(expect.objectContaining({ maxTokens: 8192, caller: expect.objectContaining({ maskContent: true }) }));
 });
