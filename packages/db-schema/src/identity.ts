@@ -58,6 +58,9 @@ export const userBindings = pgTable(
 			table.provider,
 			table.externalId,
 		),
+		uniqueIndex("user_bindings_wallet_lower_unique")
+			.on(table.provider, sql`lower(${table.externalId})`)
+			.where(sql`${table.provider} = 'wallet'`),
 		index("user_bindings_user_id_idx").on(table.userId),
 	],
 ).enableRLS();
@@ -85,7 +88,7 @@ export const linkTransactions = pgTable(
 	(table) => [
 		check(
 			"link_transactions_provider_check",
-			sql`${table.provider} IN ('github', 'discord', 'google')`,
+			sql`${table.provider} IN ('github', 'discord', 'google', 'wallet')`,
 		),
 		index("link_transactions_user_id_idx").on(table.userId),
 		pgPolicy("tenant_isolation", {

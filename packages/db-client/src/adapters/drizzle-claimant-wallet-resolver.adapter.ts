@@ -20,9 +20,10 @@ import type {
   ClaimantWalletResolver,
   HexAddress,
 } from "@cogni/aragon-osx";
+import { agentPrincipals } from "@cogni/db-schema";
 import { userBindings } from "@cogni/db-schema/identity";
 import { users } from "@cogni/db-schema/refs";
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 
 import type { Database } from "../client";
 
@@ -81,14 +82,14 @@ export class DrizzleClaimantWalletResolver implements ClaimantWalletResolver {
   constructor(private readonly db: Database) {}
 
   async resolveWallets(
-    claimantKeys: readonly string[]
+    claimantKeys: readonly string[],
   ): Promise<readonly ClaimantWalletResolution[]> {
     const parsed = [...new Set(claimantKeys)].map(parseClaimantKey);
 
     // Step 1: resolve identity claimants → user_id via user_bindings.
     const identityClaimants = parsed.filter(
       (p): p is ParsedClaimant & { provider: string; externalId: string } =>
-        p.provider !== null && p.externalId !== null
+        p.provider !== null && p.externalId !== null,
     );
     const identityUserIdByKey =
       await this.resolveIdentityUserIds(identityClaimants);
@@ -101,7 +102,7 @@ export class DrizzleClaimantWalletResolver implements ClaimantWalletResolver {
       } else if (p.provider !== null) {
         userIdByClaimant.set(
           p.claimantKey,
-          identityUserIdByKey.get(p.claimantKey) ?? null
+          identityUserIdByKey.get(p.claimantKey) ?? null,
         );
       } else {
         userIdByClaimant.set(p.claimantKey, null);
@@ -110,7 +111,9 @@ export class DrizzleClaimantWalletResolver implements ClaimantWalletResolver {
 
     const userIds = [
       ...new Set(
-        [...userIdByClaimant.values()].filter((id): id is string => id !== null)
+        [...userIdByClaimant.values()].filter(
+          (id): id is string => id !== null,
+        ),
       ),
     ];
 
@@ -134,7 +137,7 @@ export class DrizzleClaimantWalletResolver implements ClaimantWalletResolver {
       claimantKey: string;
       provider: string;
       externalId: string;
-    }>
+    }>,
   ): Promise<Map<string, string>> {
     const result = new Map<string, string>();
     if (identityClaimants.length === 0) return result;
@@ -159,8 +162,8 @@ export class DrizzleClaimantWalletResolver implements ClaimantWalletResolver {
         .where(
           and(
             eq(userBindings.provider, provider),
-            inArray(userBindings.externalId, [...ids])
-          )
+            inArray(userBindings.externalId, [...ids]),
+          ),
         );
       for (const row of rows) {
         userIdByProviderExt.set(`${provider}:${row.externalId}`, row.userId);
@@ -176,7 +179,7 @@ export class DrizzleClaimantWalletResolver implements ClaimantWalletResolver {
 
   /** Resolve user_id → EVM wallet (user_bindings 'wallet' binding, then users.wallet_address). */
   private async resolveWalletsByUserId(
-    userIds: readonly string[]
+    userIds: readonly string[],
   ): Promise<Map<string, HexAddress>> {
     const result = new Map<string, HexAddress>();
     if (userIds.length === 0) return result;
@@ -191,8 +194,8 @@ export class DrizzleClaimantWalletResolver implements ClaimantWalletResolver {
       .where(
         and(
           eq(userBindings.provider, "wallet"),
-          inArray(userBindings.userId, [...userIds])
-        )
+          inArray(userBindings.userId, [...userIds]),
+        ),
       );
     for (const row of walletBindings) {
       const addr = toHexAddress(row.externalId);
@@ -212,7 +215,7 @@ export class DrizzleClaimantWalletResolver implements ClaimantWalletResolver {
         })
         .from(users)
         .where(
-          and(inArray(users.id, [...missing]), isNotNull(users.walletAddress))
+          and(inArray(users.id, [...missing]), isNotNull(users.walletAddress)),
         );
       for (const row of userRows) {
         const addr = toHexAddress(row.walletAddress);
@@ -220,7 +223,42 @@ export class DrizzleClaimantWalletResolver implements ClaimantWalletResolver {
       }
     }
 
-    return result;
+    return this.withoutAgentWallets(result);
+  }
+
+  /** Exclude an agent-owned address even if another user carries the same address. */
+  private async withoutAgentWallets(
+    resolved: Map<string, HexAddress>,
+  ): Promise<Map<string, HexAddress>> {
+    const addresses = [
+      ...new Set([...resolved.values()].map((a) => a.toLowerCase())),
+    ];
+    if (addresses.length === 0) return resolved;
+    const bound = await this.db
+      .select({ address: sql<string>`lower(${userBindings.externalId})` })
+      .from(userBindings)
+      .innerJoin(
+        agentPrincipals,
+        eq(agentPrincipals.userId, userBindings.userId),
+      )
+      .where(
+        and(
+          eq(userBindings.provider, "wallet"),
+          inArray(sql`lower(${userBindings.externalId})`, addresses),
+        ),
+      );
+    const primary = await this.db
+      .select({ address: sql<string>`lower(${users.walletAddress})` })
+      .from(users)
+      .innerJoin(agentPrincipals, eq(agentPrincipals.userId, users.id))
+      .where(inArray(sql`lower(${users.walletAddress})`, addresses));
+    const agentOwned = new Set(
+      [...bound, ...primary].map((row) => row.address),
+    );
+    for (const [userId, address] of resolved) {
+      if (agentOwned.has(address.toLowerCase())) resolved.delete(userId);
+    }
+    return resolved;
   }
 }
 
