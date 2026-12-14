@@ -297,8 +297,7 @@ describe("actual provider authority composition", () => {
     expect(result.execute).not.toHaveBeenCalled();
     expect(result.final).toMatchObject({ ok: true });
     expect(JSON.parse(result.final.content ?? "{}")).toMatchObject({
-      code: "policy_denied",
-      retryable: false,
+      receipt: { code: "policy_denied", retryable: false },
     });
     expect(result.events.filter((event) => event.type === "done")).toHaveLength(
       1,
