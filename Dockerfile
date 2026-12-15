@@ -33,6 +33,12 @@ RUN ARCH=$(node -p "process.arch === 'x64' ? 'x64' : 'arm64'") && \
     cp -rL "node_modules/.pnpm/@openai+codex@0.116.0-linux-${ARCH}/node_modules/@openai/codex" \
            "/tmp/codex-native/@openai/codex-linux-${ARCH}"
 
+# story.5036: dereference pnpm symlink for @cogni-dao/node-migrator so the runner
+# copies real dist/ + package.json next to /app/app/migrate.mjs.
+RUN mkdir -p /tmp/node-migrator && \
+    cp -rL /app/app/node_modules/@cogni-dao/node-migrator/dist /tmp/node-migrator/dist && \
+    cp -L /app/app/node_modules/@cogni-dao/node-migrator/package.json /tmp/node-migrator/package.json
+
 # 3. Copy full source (filtered by .dockerignore)
 COPY . .
 
@@ -99,6 +105,11 @@ COPY --from=builder --chown=nextjs:nodejs /app/.cogni ./.cogni
 # colocated at the expected paths. Mirrors operator/Dockerfile (task.0370 step 1).
 COPY --from=builder --chown=nextjs:nodejs /app/app/src/adapters/server/db/migrations /app/app/migrations
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/db/migrate.mjs /app/app/migrate.mjs
+# story.5036: migrate.mjs is a shim over the shared migrator; it sits outside Next's traced graph.
+# Place the package under /app/app/node_modules where traced drizzle-orm and postgres resolve.
+COPY --from=builder --chown=nextjs:nodejs /tmp/node-migrator/dist /app/app/node_modules/@cogni-dao/node-migrator/dist
+COPY --from=builder --chown=nextjs:nodejs /tmp/node-migrator/package.json /app/app/node_modules/@cogni-dao/node-migrator/package.json
+RUN cd /app/app && node --input-type=module -e 'await import("@cogni-dao/node-migrator")'
 # Doltgres migrate runner — task.5077: applies @cogni/node-template-doltgres-schema
 # migrations against `knowledge_node_template`, then stamps a dolt_commit so DDL
 # lands in dolt_log.
