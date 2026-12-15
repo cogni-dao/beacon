@@ -18,7 +18,7 @@
 import "@/styles/tailwind.css";
 import "@rainbow-me/rainbowkit/styles.css";
 
-import { ApprovalFragmentScrub } from "@cogni/knowledge-base-ui";
+import { ApprovalScrub } from "@/app/_lib/ApprovalScrub.client";
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { headers } from "next/headers";
@@ -76,7 +76,7 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <Providers initialState={initialState}>
-            <ApprovalFragmentScrub />
+            <ApprovalScrub />
             <div id="main">{children}</div>
           </Providers>
         </ThemeProvider>

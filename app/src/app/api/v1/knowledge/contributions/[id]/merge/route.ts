@@ -22,6 +22,8 @@ export const POST = wrapRouteHandlerWithLogging<{
 }>(
   {
     routeId: "knowledge.contributions.merge",
+    bearerWrite:
+      "merging runs ONE_ADMIN_CHECK (agentAuthority.adminCheck) on the caller's own userId in ContributionService for session and bearer alike",
     auth: { mode: "required", getSessionUser },
   },
   async (_ctx, request, sessionUser, context) => {

@@ -52,7 +52,7 @@ function safeCompare(a: string, b: string): boolean {
   return timingSafeEqual(left, right);
 }
 
-function extractBearerToken(authHeader: string | null): string | null {
+export function extractBearerToken(authHeader: string | null): string | null {
   if (!authHeader) return null;
   // Avoid regex backtracking: use startsWith + slice (O(n), no ReDoS risk).
   // Flagged by SonarQube on /^Bearer\s+(.+)$/i — the (.+) group allowed
@@ -60,6 +60,20 @@ function extractBearerToken(authHeader: string | null): string | null {
   if (!authHeader.toLowerCase().startsWith("bearer ")) return null;
   const token = authHeader.slice(7).trimStart();
   return token || null;
+}
+
+/** True when Authorization names a non-empty Bearer token. */
+export function isBearerAuthorizationHeader(authHeader: string | null): boolean {
+  return extractBearerToken(authHeader) !== null;
+}
+
+/** Canonical auth-channel classification matching extractBearerToken (`BEARER_CLAIMS_EXCLUSIVE`). */
+export function resolveRequestVia(
+  request: Pick<Request, "headers">,
+): "bearer" | "session" {
+  return isBearerAuthorizationHeader(request.headers.get("authorization"))
+    ? "bearer"
+    : "session";
 }
 
 function signPayload(payloadB64: string): string {
@@ -118,8 +132,10 @@ export async function resolveRequestIdentity(): Promise<SessionUser | null> {
   } catch {
     return getServerSessionUser();
   }
-  const bearer = extractBearerToken(h.get("authorization"));
-  if (bearer) {
+  const rawAuth = h.get("authorization")?.trimStart() ?? null;
+  if (rawAuth && (rawAuth.toLowerCase() === "bearer" || rawAuth.toLowerCase().startsWith("bearer "))) {
+    const bearer = extractBearerToken(rawAuth);
+    if (!bearer) return null;
     const payload = parseAgentToken(bearer);
     if (!payload) return null;
     return {

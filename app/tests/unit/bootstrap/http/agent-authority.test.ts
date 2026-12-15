@@ -159,7 +159,9 @@ describe("HTTP authorization before effects", () => {
   it("mounts admin lifecycle behind DAO authority and session Origin", async () => {
     const route = agentAccessRoute("admin", "on");
     const body = { principalUserId: "node-ai", scope: "work_item:transition" };
-    expect((await route(request(body))).status).toBe(403);
+    const denied = await route(request(body));
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).toEqual({ error: "authz_denied" });
     state.admin = true;
     expect((await route(request(body, {}))).status).toBe(403);
     expect(
@@ -171,6 +173,59 @@ describe("HTTP authorization before effects", () => {
         me: { userId: "caller", admin: {} },
       }),
     );
+  });
+  it("refuses undeclared bearer writes fail-closed and allows declared bearerWrite or session requests", async () => {
+    const effect = vi.fn(async () => NextResponse.json({ deleted: true }));
+    const undeclared = wrapRouteHandlerWithLogging(
+      {
+        routeId: "knowledge.domains.delete",
+        auth: { mode: "required", getSessionUser: async () => user },
+      },
+      effect,
+    );
+    const bearerDenied = await undeclared(
+      new NextRequest("https://beacon.example/api/v1/knowledge/domains/x", {
+        method: "DELETE",
+        headers: { authorization: "Bearer verified" },
+      }),
+    );
+    expect(bearerDenied.status).toBe(403);
+    expect(await bearerDenied.json()).toEqual({
+      error: "bearer_write_undeclared",
+      code: "bearer_write_undeclared",
+    });
+    // Empty "Bearer " falls into session classification, never bearer bypass.
+    expect(
+      (
+        await undeclared(
+          new NextRequest("https://beacon.example/api/v1/knowledge/domains/x", {
+            method: "DELETE",
+            headers: { authorization: "Bearer " },
+          }),
+        )
+      ).status,
+    ).toBe(200);
+
+    const declared = wrapRouteHandlerWithLogging(
+      {
+        routeId: "knowledge.contributions.merge",
+        bearerWrite: "runs ONE_ADMIN_CHECK in handler",
+        auth: { mode: "required", getSessionUser: async () => user },
+      },
+      effect,
+    );
+    expect(
+      (
+        await declared(
+          new NextRequest("https://beacon.example/api/v1/knowledge/contributions/c1/merge", {
+            method: "POST",
+            headers: { authorization: "Bearer verified" },
+            body: "{}",
+          }),
+        )
+      ).status,
+    ).toBe(200);
+    expect(effect).toHaveBeenCalledTimes(2);
   });
   it("does not approve the caller's own role", async () => {
     state.admin = true;

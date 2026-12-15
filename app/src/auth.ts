@@ -37,7 +37,7 @@ import {
 } from "@/app/_facades/identity/operator-attested-binding.server";
 import { verifyOperatorAttestation } from "@/app/_lib/auth/operator-attestation";
 import { reconcileSettlementsAfterBinding } from "@/bootstrap/settlement-runtime";
-import { getNodeId, isLedgerApprover } from "@/shared/config";
+import { getNodeId } from "@/shared/config";
 import {
 	identityEvents,
 	linkTransactions,
@@ -686,11 +686,14 @@ export const authOptions: NextAuthOptions = {
 				session.user.displayName = (token.displayName as string | null) ?? null;
 				session.user.avatarColor = (token.avatarColor as string | null) ?? null;
 				// UX hint only — the `(admin)/` layout still enforces server-side.
-				// Fail-closed: any repo-spec read error → not an approver.
+				// ONE_ADMIN_CHECK: uses bound wallets via adminCheck, failing closed on errors.
 				try {
-					session.user.isApprover = isLedgerApprover(
-						session.user.walletAddress,
+					const { resolveAgentAuthority } = await import(
+						"@/bootstrap/agent-authority"
 					);
+					session.user.isApprover =
+						(await resolveAgentAuthority().adminCheck(session.user.id)) ===
+						"allow";
 				} catch {
 					session.user.isApprover = false;
 				}

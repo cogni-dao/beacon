@@ -48,6 +48,7 @@ import {
 import type { SessionUser } from "@cogni/node-shared";
 import { NextResponse } from "next/server";
 
+import { resolveRequestVia } from "@/app/_lib/auth/request-identity";
 import { getContainer } from "@/bootstrap/container";
 import { sessionMutationOrigin } from "@/bootstrap/http/request-origin";
 
@@ -58,11 +59,7 @@ import { sessionMutationOrigin } from "@/bootstrap/http/request-origin";
 export function guardSessionMutationOrigin(
   request: Request
 ): NextResponse | null {
-  const authz = request.headers.get("authorization") ?? "";
-  const bearer =
-    authz.toLowerCase().startsWith("bearer ") &&
-    authz.slice(7).trimStart().length > 0;
-  if (bearer) return null;
+  if (resolveRequestVia(request) === "bearer") return null;
   const origin = sessionMutationOrigin(request);
   if (origin === "allow") return null;
   return NextResponse.json(
@@ -89,8 +86,7 @@ function service() {
  * KNOWLEDGE_LOOP_CLOSED_VIA_SIGNED_IN_USER gate.
  */
 function authSource(request: Request): PrincipalAuthSource {
-  const authz = request.headers.get("authorization") ?? "";
-  return authz.toLowerCase().startsWith("bearer ") ? "bearer" : "session";
+  return resolveRequestVia(request);
 }
 
 function mapError(e: unknown): NextResponse {

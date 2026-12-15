@@ -22,6 +22,8 @@ export const POST = wrapRouteHandlerWithLogging<{
 }>(
   {
     routeId: "knowledge.contributions.close",
+    bearerWrite:
+      "an owner closes their own contribution; closing another principal's contribution runs ONE_ADMIN_CHECK in ContributionService",
     auth: { mode: "required", getSessionUser },
   },
   async (_ctx, request, sessionUser, context) => {

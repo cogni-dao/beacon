@@ -50,6 +50,7 @@ import {
 import type { SessionUser } from "@cogni/node-shared";
 import { NextResponse } from "next/server";
 
+import { resolveRequestVia } from "@/app/_lib/auth/request-identity";
 import { getContainer } from "@/bootstrap/container";
 import { routeAttribution } from "@/bootstrap/write-attribution";
 
@@ -59,8 +60,7 @@ import { routeAttribution } from "@/bootstrap/write-attribution";
  * users become `kind: 'user'` principals → sourceType 'human'.
  */
 function authSource(request: Request): PrincipalAuthSource {
-  const authz = request.headers.get("authorization") ?? "";
-  return authz.toLowerCase().startsWith("bearer ") ? "bearer" : "session";
+  return resolveRequestVia(request);
 }
 
 function mapError(e: unknown): NextResponse {

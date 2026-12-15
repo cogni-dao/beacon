@@ -17,6 +17,7 @@
  */
 
 import { randomUUID } from "node:crypto";
+import { hasHiddenCharacters } from "@cogni/agent-grants";
 import { registerAgentOperation } from "@cogni/node-contracts";
 import { NextResponse } from "next/server";
 import { issueAgentApiKey } from "@/app/_lib/auth/request-identity";
@@ -29,11 +30,23 @@ export const runtime = "nodejs";
 export const POST = wrapRouteHandlerWithLogging(
   { routeId: "agent.register", auth: { mode: "none" } },
   async (_ctx, request) => {
-    const parsed = registerAgentOperation.input.safeParse(await request.json());
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
+    const parsed = registerAgentOperation.input.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
-    const input = parsed.data;
+    if (hasHiddenCharacters(parsed.data.name)) {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
+    const input = {
+      ...parsed.data,
+      name: parsed.data.name.trim().replace(/\s+/g, " "),
+    };
 
     const authority = resolveAgentAuthority();
     if (await authority.nameTaken(input.name)) return NextResponse.json({ error: "name_taken" }, { status: 409 });

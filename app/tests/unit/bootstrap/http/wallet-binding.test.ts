@@ -15,6 +15,7 @@ vi.mock("@/bootstrap/identity", () => ({
   resolveWalletBindingService: () => ({
     challenge: mocks.challenge,
     bind: mocks.bind,
+    domain: "localhost:3000",
   }),
 }));
 vi.mock("@/bootstrap/http/request-origin", () => ({
@@ -89,6 +90,20 @@ describe("wallet route composition", () => {
     const response = await walletBindingRoute("bind")(
       request({ message: "m", signature: "s" }, false) as never,
     );
+    expect(response.status).toBe(403);
+    expect(mocks.bind).not.toHaveBeenCalled();
+  });
+  it("treats an empty Bearer header as session and enforces Origin before calling service", async () => {
+    mocks.origin.mockReturnValue("forbidden");
+    const req = new Request("https://beacon.example/api/v1/identity/wallet/bind", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer ",
+      },
+      body: JSON.stringify({ message: "m", signature: "s" }),
+    });
+    const response = await walletBindingRoute("bind")(req as never);
     expect(response.status).toBe(403);
     expect(mocks.bind).not.toHaveBeenCalled();
   });

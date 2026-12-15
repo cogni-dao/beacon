@@ -6,15 +6,21 @@ import {
   createAgentToolAuthority,
 } from "@cogni/agent-grants/host";
 import { LANGGRAPH_CATALOG } from "@cogni/node-template-graphs";
+import { COGNI_SYSTEM_PRINCIPAL_USER_ID } from "@cogni/node-shared";
 import { getServiceDb } from "@/adapters/server/db/drizzle.service-client";
 import { nodeExtensions } from "@/node-extensions";
 import { BEACON_CORE_TOOL_BUNDLE } from "./ai/evaluation-baseline";
 import { getContainer } from "./container";
 import { createApproversNodeAdminAuthority } from "./node-admin-gate";
 
-export function resolveAgentAuthority() {
+type AgentAuthorityInstance = ReturnType<typeof createAgentToolAuthority>;
+const authorityByContainer = new WeakMap<object, AgentAuthorityInstance>();
+
+export function resolveAgentAuthority(): AgentAuthorityInstance {
   const container = getContainer();
-  return createAgentToolAuthority({
+  const cached = authorityByContainer.get(container);
+  if (cached) return cached;
+  const authority = createAgentToolAuthority({
     sql: getServiceDb().$client,
     routes: nodeExtensions.routes,
     nodeAdmin: createApproversNodeAdminAuthority(),
@@ -24,7 +30,7 @@ export function resolveAgentAuthority() {
       ...("requires" in contract ? { requires: contract.requires } : {}),
     })),
     graphs: Object.values(LANGGRAPH_CATALOG),
-    systemUserIds: [],
+    systemUserIds: [COGNI_SYSTEM_PRINCIPAL_USER_ID],
     ensureBillingAccount: async (userId) =>
       (
         await container.serviceAccountService.getOrCreateBillingAccountForUser({
@@ -32,6 +38,8 @@ export function resolveAgentAuthority() {
         })
       ).id,
   });
+  authorityByContainer.set(container, authority);
+  return authority;
 }
 
 const routes = composeAgentRoutes(nodeExtensions.routes);
