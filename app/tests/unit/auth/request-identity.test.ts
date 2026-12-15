@@ -83,6 +83,19 @@ describe("resolveRequestIdentity — circular-recursion regression", () => {
     expect(mockGetServerSessionUser).not.toHaveBeenCalled();
   });
 
+  it("returns null without falling back to cookie session on an empty Bearer header", async () => {
+    mockHeaders.mockResolvedValue(
+      headersFromRecord({
+        authorization: "Bearer ",
+      })
+    );
+
+    const user = await resolveRequestIdentity();
+
+    expect(user).toBeNull();
+    expect(mockGetServerSessionUser).not.toHaveBeenCalled();
+  });
+
   it("bounds work at O(1) per call across 1000 non-bearer requests", async () => {
     mockHeaders.mockResolvedValue(headersFromRecord({}));
     mockGetServerSessionUser.mockResolvedValue(null);

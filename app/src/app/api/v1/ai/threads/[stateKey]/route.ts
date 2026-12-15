@@ -97,6 +97,8 @@ export const DELETE = wrapRouteHandlerWithLogging<{
 }>(
   {
     routeId: "ai.threads.delete",
+    bearerWrite:
+      "deletes only the caller's own thread (deleteThreadFacade scopes by sessionUser.id)",
     auth: { mode: "required", getSessionUser },
   },
   async (ctx, _request, sessionUser, context) => {

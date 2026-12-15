@@ -24,7 +24,10 @@ vi.mock("@/shared/config", () => ({
     !!w && approvers.includes(w.toLowerCase()),
 }));
 
-import { createApproversNodeAdminAuthority } from "@/bootstrap/node-admin-gate";
+import {
+  createAdminCheckNodeAdminAuthority,
+  createApproversNodeAdminAuthority,
+} from "@/bootstrap/node-admin-gate";
 
 describe("approvers-backed NodeAdminAuthority", () => {
   const authority = createApproversNodeAdminAuthority();
@@ -60,5 +63,31 @@ describe("approvers-backed NodeAdminAuthority", () => {
     expect([-1, 0, 1, 2, 3, null, undefined].map(isPrivilegedPriority)).toEqual(
       [true, true, true, false, false, false, false]
     );
+  });
+});
+
+describe("adminCheck-backed NodeAdminAuthority (ONE_ADMIN_CHECK)", () => {
+  it("maps allow, deny, and unavailable decisions by userId alone", async () => {
+    const allow = createAdminCheckNodeAdminAuthority(
+      () => async (userId) => (userId === "admin-agent" ? "allow" : "deny")
+    );
+    await expect(allow.check({ userId: "admin-agent" })).resolves.toEqual({
+      ok: true,
+    });
+    await expect(allow.check({ userId: "other-agent" })).resolves.toEqual({
+      ok: false,
+      errorCode: "authz_denied",
+    });
+
+    const unavailable = createAdminCheckNodeAdminAuthority(
+      () => async () => "unavailable"
+    );
+    await expect(
+      unavailable.check({ userId: "admin-agent" })
+    ).resolves.toEqual({
+      ok: false,
+      errorCode: "authz_unavailable",
+      reason: "admin_check_unavailable",
+    });
   });
 });

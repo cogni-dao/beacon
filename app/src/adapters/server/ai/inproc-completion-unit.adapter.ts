@@ -81,6 +81,8 @@ export interface CompletionStreamParams {
   tools?: readonly import("@/ports").LlmToolDefinition[];
   /** Tool choice for LLM (optional) */
   toolChoice?: import("@/ports").LlmToolChoice;
+  maxTokens?: number;
+  maskContent?: boolean;
   /** Billing correlation metadata forwarded to LiteLLM as x-litellm-spend-logs-metadata header */
   spendLogsMetadata?: { run_id: string; graph_id: string; node_id?: string };
 }
@@ -100,6 +102,8 @@ export interface CompletionUnitParams {
   abortSignal?: AbortSignal;
   tools?: readonly import("@/ports").LlmToolDefinition[];
   toolChoice?: import("@/ports").LlmToolChoice;
+  maxTokens?: number;
+  maskContent?: boolean;
 }
 
 /**
@@ -149,7 +153,7 @@ export class InProcCompletionUnitAdapter {
    * Runners orchestrate; this method handles transformation + billing events.
    */
   executeCompletionUnit(params: CompletionUnitParams): CompletionUnitResult {
-    const { messages, model, runContext, abortSignal, tools, toolChoice } =
+    const { messages, model, runContext, abortSignal, tools, toolChoice, maxTokens, maskContent } =
       params;
     const { runId, attempt, graphId } = runContext;
     const scope = getExecutionScope();
@@ -186,6 +190,7 @@ export class InProcCompletionUnitAdapter {
           virtualKeyId: scope.billing.virtualKeyId,
           requestId: runId,
           traceId,
+          ...(maskContent ? { maskContent: true } : {}),
         };
 
         // Resolved LlmService from execution scope (set by provider registry at launch)
@@ -204,6 +209,8 @@ export class InProcCompletionUnitAdapter {
           ...(abortSignal && { abortSignal }),
           ...(tools && { tools }),
           ...(toolChoice && { toolChoice }),
+          ...(maxTokens !== undefined && { maxTokens }),
+          ...(maskContent && { maskContent }),
           spendLogsMetadata: {
             run_id: runContext.runId,
             node_id: this.deps.nodeId,

@@ -22,13 +22,13 @@ import {
 	isPendingIntent,
 	linkIntentStore,
 } from "@cogni/node-shared";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import type { NextAuthOptions } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Discord from "next-auth/providers/discord";
 import Google from "next-auth/providers/google";
 import { getCsrfToken } from "next-auth/react";
-import { SiweMessage } from "siwe";
+import { siweMessageAddress, verifySiwe } from "@cogni/agent-grants/wallet";
 import { getServiceDb } from "@/adapters/server/db/drizzle.service-client";
 import { createBinding } from "@/adapters/server/identity/create-binding";
 import {
@@ -37,7 +37,7 @@ import {
 } from "@/app/_facades/identity/operator-attested-binding.server";
 import { verifyOperatorAttestation } from "@/app/_lib/auth/operator-attestation";
 import { reconcileSettlementsAfterBinding } from "@/bootstrap/settlement-runtime";
-import { getNodeId, isLedgerApprover } from "@/shared/config";
+import { getNodeId } from "@/shared/config";
 import {
 	identityEvents,
 	linkTransactions,
@@ -161,7 +161,6 @@ export const authOptions: NextAuthOptions = {
 						return null;
 					}
 
-					const siwe = new SiweMessage(credentials.message as string);
 					const nextAuthUrl = new URL(
 						process.env.NEXTAUTH_URL ?? "http://localhost:3000",
 					);
@@ -192,19 +191,20 @@ export const authOptions: NextAuthOptions = {
 					getLog().info(
 						{
 							nonce,
-							address: new SiweMessage(credentials.message as string).address,
+							address: siweMessageAddress(credentials.message as string),
 							msgHash: messageHash,
 						},
 						"[SIWE] Authorize attempt",
 					);
 
-					const result = await siwe.verify({
+					const result = await verifySiwe({
+						message: credentials.message as string,
 						signature: credentials.signature as string,
 						domain: nextAuthUrl.host,
 						nonce,
 					});
 
-					if (!result.success) {
+					if (!result.ok) {
 						getLog().error(
 							{ error: result.error },
 							"[SIWE] Verification failed",
@@ -212,16 +212,29 @@ export const authOptions: NextAuthOptions = {
 						return null;
 					}
 
-					const { data: fields } = result;
+					const fields = result;
 					// Pre-auth wallet lookup must use serviceDb (BYPASSRLS) because
 					// the user ID is unknown before authentication completes.
 					// Per DATABASE_RLS_SPEC.md: SIWE auth callback uses app_service role.
 					const db = getServiceDb();
 
-					// Check for existing user
-					const existingUser = await db.query.users.findFirst({
-						where: eq(users.walletAddress, fields.address),
+					// A bound wallet belongs to the existing principal, including an agent.
+					const walletKey = fields.walletKey;
+					const bound = await db.query.userBindings.findFirst({
+						where: and(
+							eq(userBindings.provider, "wallet"),
+							sql`lower(${userBindings.externalId}) = ${walletKey}`,
+						),
 					});
+					const existingUser = bound
+						? await db.query.users.findFirst({
+								where: eq(users.id, bound.userId),
+							})
+						: await db.query.users.findFirst({
+								where: sql`lower(${users.walletAddress}) = ${walletKey}`,
+							});
+					// A broken binding must not create another principal for this wallet.
+					if (bound && !existingUser) return null;
 					let user = existingUser;
 
 					if (!user) {
@@ -257,18 +270,23 @@ export const authOptions: NextAuthOptions = {
 						return null;
 					}
 
-					// Record wallet binding (idempotent — skips if already bound).
-					// Failure must not block login — binding is supplementary, not auth-critical.
+					// A concurrent binder may win after the lookup. Confirm the owner before
+					// issuing a session; a failed write or a different owner fails closed.
 					try {
-						await createBinding(db, user.id, "wallet", fields.address, {
+						await createBinding(db, user.id, "wallet", walletKey, {
 							method: "siwe",
 							domain: nextAuthUrl.host,
 						});
+						const owner = await db.query.userBindings.findFirst({
+							where: and(
+								eq(userBindings.provider, "wallet"),
+								sql`lower(${userBindings.externalId}) = ${walletKey}`,
+							),
+						});
+						if (!owner || owner.userId !== user.id) return null;
 					} catch (bindingError) {
-						getLog().warn(
-							{ error: bindingError, address: fields.address },
-							"[SIWE] Binding insert failed — login continues",
-						);
+						getLog().warn({ error: bindingError }, "[SIWE] Binding failed");
+						return null;
 					}
 
 					getLog().info({ address: fields.address }, "[SIWE] Login success");
@@ -668,11 +686,14 @@ export const authOptions: NextAuthOptions = {
 				session.user.displayName = (token.displayName as string | null) ?? null;
 				session.user.avatarColor = (token.avatarColor as string | null) ?? null;
 				// UX hint only — the `(admin)/` layout still enforces server-side.
-				// Fail-closed: any repo-spec read error → not an approver.
+				// ONE_ADMIN_CHECK: uses bound wallets via adminCheck, failing closed on errors.
 				try {
-					session.user.isApprover = isLedgerApprover(
-						session.user.walletAddress,
+					const { resolveAgentAuthority } = await import(
+						"@/bootstrap/agent-authority"
 					);
+					session.user.isApprover =
+						(await resolveAgentAuthority().adminCheck(session.user.id)) ===
+						"allow";
 				} catch {
 					session.user.isApprover = false;
 				}

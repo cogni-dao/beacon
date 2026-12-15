@@ -19,6 +19,15 @@
  */
 
 import {
+	APPROVAL_FRAGMENT_KEY,
+	APPROVAL_PAGE,
+	resourceOfKind,
+} from "@cogni/agent-grants";
+import {
+	agentAccessRequestCreateOperation,
+	agentAccessRequestListOperation,
+} from "@cogni/agent-grants/http";
+import {
 	knowledgeHistoryOperation,
 	workItemsArtifactGetOperation,
 	workItemsArtifactsCreateOperation,
@@ -26,7 +35,6 @@ import {
 	workItemsClaimOperation,
 	workItemsCoordinationOperation,
 	workItemsCreateOperation,
-	workItemsDeleteOperation,
 	workItemsGetOperation,
 	workItemsHeartbeatOperation,
 	workItemsHistoryOperation,
@@ -36,6 +44,7 @@ import {
 } from "@cogni/node-contracts";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { resolveAgentAuthority } from "@/bootstrap/agent-authority";
 import {
 	getNodeBrandColor,
 	getNodeBrandIcon,
@@ -45,8 +54,33 @@ import {
 	getNodeThumbnail,
 } from "@/shared/config/repoSpec.server";
 import { serverEnv } from "@/shared/env";
+import { makeLogger } from "@/shared/observability";
 
 export const runtime = "nodejs";
+
+const RETRY_AFTER_FAILURE_MS = 30_000;
+let lastFailureAt: number | undefined;
+
+function askablePermissions() {
+	if (
+		lastFailureAt !== undefined &&
+		Date.now() - lastFailureAt < RETRY_AFTER_FAILURE_MS
+	) {
+		return [];
+	}
+	try {
+		const permissions = resolveAgentAuthority().permissions;
+		lastFailureAt = undefined;
+		return permissions;
+	} catch {
+		lastFailureAt = Date.now();
+		makeLogger({ route: "meta.agent_json" }).error(
+			{ retryAfterMs: RETRY_AFTER_FAILURE_MS },
+			"agent.json: permissions unavailable, answering identity only",
+		);
+		return [];
+	}
+}
 
 /**
  * Resolve the public origin this request reached us through. In prod the app
@@ -69,6 +103,17 @@ function publicOrigin(request: Request): string {
 export async function GET(request: Request) {
 	const env = serverEnv();
 	const origin = publicOrigin(request);
+	const permissions = askablePermissions().map((p) => ({
+		...p,
+		approvalLink: {
+			page: `${origin}${APPROVAL_PAGE[resourceOfKind(p.kind)]}`,
+			fragment: `#${APPROVAL_FRAGMENT_KEY}=<one-time token>`,
+			decidedBy:
+				resourceOfKind(p.kind) === "account"
+					? "the account owner"
+					: "a node admin",
+		},
+	}));
 	return NextResponse.json({
 		name: "Cogni Node API",
 		version: "v1",
@@ -97,13 +142,34 @@ export async function GET(request: Request) {
 			// Cognition substrate: session-start bundle (invariants + live skills
 			// index + domain pointers). A SessionStart hook fetches + injects it.
 			cognition: `${origin}/api/v1/cognition`,
+			agentMe: `${origin}/api/v1/agent/me`,
+			accessRequests: `${origin}/api/v1/agent/access-requests`,
+			walletChallenge: `${origin}/api/v1/identity/wallet/challenge`,
+			walletBind: `${origin}/api/v1/identity/wallet/bind`,
 			workItems: `${origin}/api/v1/work/items`,
 			workItemClaims: `${origin}/api/v1/work/items/{id}/claims`,
 			workItemHeartbeat: `${origin}/api/v1/work/items/{id}/heartbeat`,
 			workItemCoordination: `${origin}/api/v1/work/items/{id}/coordination`,
 			workItemArtifacts: `${origin}/api/v1/work/items/{id}/artifacts`,
 		},
+		permissions,
+		permissionsHow:
+			"Ask with requestPermission. The answer carries approvalUrl: one link, one-time, 24 hours. Give it to the person who decides: a node admin for a node permission, the account owner for an account permission (signed in, on their profile). A person who is signed out signs in first, then opens the link again (the link is a URL fragment and does not survive the sign-in redirect). Poll listMyPermissions for the state.",
 		actions: {
+			requestPermission: {
+				method: "POST",
+				endpoint: `${origin}/api/v1/agent/access-requests`,
+				auth: { type: "bearer" },
+				inputSchema: z.toJSONSchema(agentAccessRequestCreateOperation.input),
+				outputSchema: z.toJSONSchema(agentAccessRequestCreateOperation.output),
+			},
+			listMyPermissions: {
+				method: "GET",
+				endpoint: `${origin}/api/v1/agent/access-requests`,
+				auth: { type: "bearer" },
+				inputSchema: z.toJSONSchema(z.strictObject({})),
+				outputSchema: z.toJSONSchema(agentAccessRequestListOperation.output),
+			},
 			listWorkItems: {
 				method: "GET",
 				endpoint: `${origin}/api/v1/work/items`,
@@ -134,13 +200,6 @@ export async function GET(request: Request) {
 				inputSchema: z.toJSONSchema(workItemsPatchOperation.input),
 				outputSchema: z.toJSONSchema(workItemsPatchOperation.output),
 			},
-			deleteWorkItem: {
-				method: "DELETE",
-				endpoint: `${origin}/api/v1/work/items/{id}`,
-				auth: { type: "bearer" },
-				inputSchema: z.toJSONSchema(workItemsDeleteOperation.input),
-				outputSchema: z.toJSONSchema(workItemsDeleteOperation.output),
-			},
 			claimWorkItem: {
 				method: "POST",
 				endpoint: `${origin}/api/v1/work/items/{id}/claims`,
@@ -157,7 +216,7 @@ export async function GET(request: Request) {
 			},
 			releaseWorkItem: {
 				method: "DELETE",
-				endpoint: `${origin}/api/v1/work/items/{id}/claims?runId={runId}`,
+				endpoint: `${origin}/api/v1/work/items/{id}/claims?runId={runId}&leaseToken={leaseToken}`,
 				auth: { type: "bearer" },
 				inputSchema: z.toJSONSchema(workItemsReleaseOperation.input),
 				outputSchema: z.toJSONSchema(workItemsReleaseOperation.output),

@@ -276,7 +276,12 @@ function handleRouteError(
 }
 
 export const POST = wrapRouteHandlerWithLogging(
-  { routeId: "ai.chat", auth: { mode: "required", getSessionUser } },
+  {
+    routeId: "ai.chat",
+    bearerWrite:
+      "caller's own chat turn; invoked agent tools independently enforce the grant guard",
+    auth: { mode: "required", getSessionUser },
+  },
   async (ctx, request, sessionUser) => {
     let input: ChatInput | undefined;
     try {

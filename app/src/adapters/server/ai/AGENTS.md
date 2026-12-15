@@ -96,3 +96,5 @@ pnpm test tests/component/ai/
 - All providers thread graphId through to UsageFact for per-agent analytics
 - ExecutionScope (AsyncLocalStorage): carries llmService, usageSource, billing identity, and abortSignal per-request. Set by graph-executor.factory.ts before graph invocation.
 - UsageCommitDecorator: consumes usage_report events from stream, validates via Zod, commits BYO receipts directly (platform deferred to LiteLLM callback). Events are consumed (not forwarded downstream).
+
+`InProcCompletionUnitAdapter` forwards model token caps and secret-content masking to the completion boundary.

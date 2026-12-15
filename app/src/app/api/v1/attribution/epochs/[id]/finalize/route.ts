@@ -18,7 +18,7 @@ import {
 } from "@cogni/node-contracts";
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/app/_lib/auth/session";
-import { checkApprover } from "@/app/api/v1/attribution/_lib/approver-guard";
+import { denyUnlessNodeAdmin } from "@/app/api/v1/attribution/_lib/approver-guard";
 import { finalizeEpochInProcess, getContainer } from "@/bootstrap/container";
 import { wrapRouteHandlerWithLogging } from "@/bootstrap/http";
 
@@ -42,16 +42,15 @@ export const POST = wrapRouteHandlerWithLogging<{
       return NextResponse.json({ error: "Invalid epoch ID" }, { status: 400 });
     }
 
-    // Load epoch so we can check against pinned approvers (APPROVERS_PINNED_AT_REVIEW)
+    // ONE_ADMIN_CHECK: bound-wallet check BEFORE any epoch read (pinned approvers enforced on signerAddress below).
+    const denied = await denyUnlessNodeAdmin(ctx, sessionUser);
+    if (denied) return denied;
+
     const store = getContainer().attributionStore;
     const epoch = await store.getEpoch(epochId);
     if (!epoch) {
       return NextResponse.json({ error: "Epoch not found" }, { status: 404 });
     }
-
-    // WRITE_ROUTES_APPROVER_GATED — checks against epoch's pinned approvers
-    const denied = checkApprover(ctx, sessionUser?.walletAddress, epoch);
-    if (denied) return denied;
 
     // Parse and validate request body
     const body = await request.json();

@@ -16,12 +16,15 @@
  * @public
  */
 
+import { bearerWriteRefusal } from "@cogni/agent-grants";
 import type { SessionUser } from "@cogni/node-shared";
 import { type NextRequest, NextResponse } from "next/server";
+import { resolveRequestVia } from "@/app/_lib/auth/request-identity";
 import type { Container } from "@/bootstrap/container";
 import { withRootSpan } from "@/bootstrap/otel";
 import {
   createRequestContext,
+  EVENT_NAMES,
   httpRequestDurationMs,
   httpRequestsTotal,
   logRequestEnd,
@@ -31,6 +34,7 @@ import {
   type RequestContext,
   statusBucket,
 } from "@/shared/observability";
+import { sessionMutationOrigin } from "./request-origin";
 
 type AuthRequiredHandler<TContext = unknown> = (
   ctx: RequestContext,
@@ -48,6 +52,12 @@ type AuthOptionalHandler<TContext = unknown> = (
 
 type AuthRequiredOptions = {
   routeId: string;
+  /**
+   * DENY_BY_DEFAULT (bug.0045): explicit reason why a bearer agent may write on this route
+   * without a `sameDoor` grant. Routes outside `OPEN_BY_DESIGN_ROUTES` declaring neither
+   * `sameDoor` nor `bearerWrite` refuse bearer writes with 403 `bearer_write_undeclared`.
+   */
+  bearerWrite?: string;
   auth: {
     mode: "required";
     getSessionUser: () => Promise<SessionUser | null>;
@@ -200,6 +210,96 @@ export function wrapRouteHandlerWithLogging<TContext = unknown>(
               { status: responseStatus }
             );
             return response;
+          }
+
+          if (sessionUser) {
+            const { resolveAgentAuthority, routeAuthorityId } = await import(
+              "@/bootstrap/agent-authority"
+            );
+            const via = resolveRequestVia(request);
+            const refuse = (
+              body: Record<string, unknown>,
+              status: number,
+            ) => {
+              responseStatus = status;
+              return NextResponse.json(body, {
+                status,
+                headers: { "cache-control": "no-store" },
+              });
+            };
+            const toolId = routeAuthorityId(options.routeId);
+            const doorRuns = Boolean(toolId);
+            if (
+              bearerWriteRefusal({
+                method: request.method,
+                via,
+                doorRuns,
+                bearerWrite:
+                  "bearerWrite" in options ? options.bearerWrite : undefined,
+                routeId: options.routeId,
+              })
+            ) {
+              ctx.log.warn?.(
+                {
+                  event: EVENT_NAMES.AGENT_TOOL_AUTHZ,
+                  principal: sessionUser.id,
+                  subject: null,
+                  payer: null,
+                  tool: null,
+                  decision: "deny",
+                  code: "bearer_write_undeclared",
+                  reason: "no_declaration",
+                  runId: null,
+                  route: options.routeId,
+                  account: null,
+                },
+                EVENT_NAMES.AGENT_TOOL_AUTHZ,
+              );
+              return refuse(
+                {
+                  error: "bearer_write_undeclared",
+                  code: "bearer_write_undeclared",
+                },
+                403,
+              );
+            }
+            if (toolId) {
+              // Browser writes must name this deployment's canonical Origin. Bearer identity
+              // was already verified by the route's resolver; neither path grants authority.
+              if (
+                via === "session" &&
+                !["GET", "HEAD", "OPTIONS"].includes(
+                  request.method.toUpperCase(),
+                )
+              ) {
+                const origin = sessionMutationOrigin(request);
+                if (origin !== "allow")
+                  return refuse(
+                    {
+                      error:
+                        origin === "unavailable"
+                          ? "authz_unavailable"
+                          : "forbidden",
+                    },
+                    origin === "unavailable" ? 503 : 403,
+                  );
+              }
+              try {
+                const decision = await resolveAgentAuthority().authorizeRoute({
+                  toolId,
+                  routeId: options.routeId,
+                  userId: sessionUser.id,
+                  via,
+                });
+                if (decision.decision !== "allow")
+                  return refuse(
+                    { error: decision.code },
+                    decision.code === "authz_unavailable" ? 503 : 403,
+                  );
+              } catch {
+                return refuse({ error: "authz_unavailable" }, 503);
+              }
+            }
           }
 
           // Safe cast: for mode "required", the guard above returns 401 if null.

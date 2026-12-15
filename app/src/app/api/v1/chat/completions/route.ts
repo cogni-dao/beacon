@@ -415,6 +415,8 @@ function createOpenAiSseStream(
 export const POST = wrapRouteHandlerWithLogging(
   {
     routeId: "chat.completions",
+    bearerWrite:
+      "caller's own chat turn; invoked agent tools independently enforce the grant guard",
     auth: { mode: "required", getSessionUser },
   },
   async (ctx, request, sessionUser) => {

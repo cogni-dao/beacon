@@ -16,14 +16,8 @@
 
 import type { SessionUser } from "@cogni/node-shared";
 
+import { resolveRequestVia } from "@/app/_lib/auth/request-identity";
 import { getContainer } from "@/bootstrap/container";
-
-function isBearerRequest(request: Request): boolean {
-  return (
-    request.headers.get("authorization")?.toLowerCase().startsWith("bearer ") ===
-    true
-  );
-}
 
 export function countAgentRead(
   request: Request,
@@ -31,7 +25,7 @@ export function countAgentRead(
   atomId: string,
   outcome: "ok" | "fail"
 ): void {
-  if (!isBearerRequest(request)) return;
+  if (resolveRequestVia(request) !== "bearer") return;
   try {
     getContainer().knowledgeReadCounter.count({
       atomId,

@@ -38,13 +38,13 @@ import {
 } from "@cogni/money-plane";
 import { redirect } from "next/navigation";
 
+import { resolveAgentAuthority } from "@/bootstrap/agent-authority";
 import { creditPurchasesQuery } from "@/bootstrap/capabilities/finance";
 import { getServerSessionUser } from "@/lib/auth/server";
 import {
 	getDaoTreasuryAddress,
 	getOperatorWalletConfig,
 	getStewardWalletConfig,
-	isLedgerApprover,
 } from "@/shared/config";
 import { serverEnv } from "@/shared/env";
 import { EVENT_NAMES, makeLogger } from "@/shared/observability";
@@ -275,7 +275,13 @@ function readers(): { readers: PlaneReader[]; treasuryPlane: string | null; stew
 export async function getMoneyPlaneSnapshot(): Promise<NodeFinanceSnapshot> {
 	// Layouts may render concurrently with their children; gate before credentials or IO.
 	const user = await getServerSessionUser();
-	if (!isLedgerApprover(user?.walletAddress ?? null)) redirect("/dashboard");
+	// ONE_ADMIN_CHECK: the caller's bound wallets against repo-spec approvers; the session login wallet alone never decides.
+	const allowed = user
+		? await resolveAgentAuthority()
+				.adminCheck(user.id)
+				.catch(() => "unavailable" as const)
+		: "denied";
+	if (allowed !== "allow") redirect("/dashboard");
 
 	const started = Date.now();
 	try {

@@ -34,6 +34,7 @@ const PRIMARY_ACTION = {
 } as const;
 
 const GOVERNANCE_VIEWS = [
+  { href: "/admin/ai-access", title: "AI access", description: "Approve or revoke AI permissions.", icon: ShieldCheck },
 	{
 		href: "/gov/epoch",
 		title: "Current Epoch",

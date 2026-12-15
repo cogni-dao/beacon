@@ -258,6 +258,8 @@ export interface ExecuteStreamParams {
   tools?: readonly import("@/ports").LlmToolDefinition[];
   /** Optional tool choice policy */
   toolChoice?: import("@/ports").LlmToolChoice;
+  maxTokens?: number;
+  maskContent?: boolean;
   /** Billing correlation metadata forwarded to LiteLLM as x-litellm-spend-logs-metadata header */
   spendLogsMetadata?: { run_id: string; graph_id: string; node_id?: string };
 }
@@ -281,6 +283,8 @@ export async function executeStream({
   abortSignal,
   tools,
   toolChoice,
+  maxTokens,
+  maskContent,
   spendLogsMetadata,
 }: ExecuteStreamParams): Promise<{
   stream: AsyncIterable<import("@/ports").ChatDeltaEvent>;
@@ -294,7 +298,7 @@ export async function executeStream({
     model,
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
     temperature: DEFAULT_TEMPERATURE,
-    maxTokens: DEFAULT_MAX_TOKENS,
+    maxTokens: maxTokens ?? DEFAULT_MAX_TOKENS,
   });
 
   // Per spec: request_id is stable per request entry (from ctx.reqId)
@@ -330,7 +334,8 @@ export async function executeStream({
     const result = await llmService.completionStream({
       messages,
       model,
-      caller,
+      caller: maskContent ? { ...caller, maskContent: true } : caller,
+      ...(maxTokens !== undefined && { maxTokens }),
       ...(abortSignal && { abortSignal }),
       ...(tools && tools.length > 0 && { tools }),
       ...(toolChoice && { toolChoice }),

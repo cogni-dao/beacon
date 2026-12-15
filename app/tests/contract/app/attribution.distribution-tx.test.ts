@@ -47,7 +47,7 @@ vi.mock("@/bootstrap/settlement-runtime", () => ({
 }));
 
 vi.mock("@/app/api/v1/attribution/_lib/approver-guard", () => ({
-  checkApprover: vi.fn(() => null),
+  denyUnlessNodeAdmin: vi.fn(async () => null),
 }));
 
 vi.mock("@/shared/config", () => ({
@@ -64,7 +64,7 @@ vi.mock("@/bootstrap/http", () => ({
       handler: (
         ctx: { log: { info: ReturnType<typeof vi.fn> } },
         request: NextRequest,
-        user: { walletAddress: string },
+        user: { id: string; walletAddress: string },
         context: { params: Promise<{ id: string }> }
       ) => Promise<Response>
     ) =>
@@ -72,7 +72,10 @@ vi.mock("@/bootstrap/http", () => ({
       handler(
         { log: { info: vi.fn() } },
         request,
-        { walletAddress: "0x6666666666666666666666666666666666666666" },
+        {
+          id: "approver-1",
+          walletAddress: "0x6666666666666666666666666666666666666666",
+        },
         context
       ),
 }));

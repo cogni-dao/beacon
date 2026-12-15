@@ -12,9 +12,45 @@
  */
 
 import { NextResponse } from "next/server";
+import { resolveAgentAuthority } from "@/bootstrap/agent-authority";
 import { getLedgerApprovers } from "@/shared/config";
 import type { RequestContext } from "@/shared/observability";
 import { logRequestWarn } from "@/shared/observability";
+
+/**
+ * ONE_ADMIN_CHECK for attribution routes: checks the caller's bound wallets via
+ * `resolveAgentAuthority().adminCheck(user.id)` (same answer for session or bearer).
+ * Pinned epoch approvers are still verified against `signerAddress` inside `finalizeEpochInProcess`.
+ */
+export async function denyUnlessNodeAdmin(
+  ctx: RequestContext,
+  user: { readonly id: string } | null | undefined,
+): Promise<NextResponse | null> {
+  if (!user?.id) {
+    logRequestWarn(ctx.log, {}, "LEDGER_NOT_APPROVER");
+    return NextResponse.json(
+      { error: "Not authorized as ledger approver" },
+      { status: 403 },
+    );
+  }
+  const decision = await resolveAgentAuthority()
+    .adminCheck(user.id)
+    .catch(() => "unavailable" as const);
+  if (decision === "allow") return null;
+  if (decision === "unavailable") {
+    logRequestWarn(
+      ctx.log,
+      { userId: user.id },
+      "LEDGER_ADMIN_CHECK_UNAVAILABLE",
+    );
+    return NextResponse.json({ error: "authz_unavailable" }, { status: 503 });
+  }
+  logRequestWarn(ctx.log, { userId: user.id }, "LEDGER_NOT_APPROVER");
+  return NextResponse.json(
+    { error: "Not authorized as ledger approver" },
+    { status: 403 },
+  );
+}
 
 /**
  * Returns a 403 response if the session wallet is not in the ledger approvers list.
