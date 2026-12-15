@@ -16,6 +16,7 @@ import { resolveAgentAuthority } from "@/bootstrap/agent-authority";
 import { wrapRouteHandlerWithLogging } from "@/bootstrap/http";
 import { sessionMutationOrigin } from "@/bootstrap/http/request-origin";
 import { serverEnv } from "@/shared/env";
+import { EVENT_NAMES } from "@/shared/observability";
 
 type Door = "requests" | "admin" | "mine" | "me";
 
@@ -73,11 +74,11 @@ export function agentAccessRoute(
         onUnavailable: (routeId: string, error: unknown) =>
           ctx.log.error(
             {
-              event: "agent.roles.unavailable",
+              event: EVENT_NAMES.AGENT_ROLES_UNAVAILABLE,
               routeId,
               errorName: error instanceof Error ? error.name : "unknown",
             },
-            "agent.roles.unavailable",
+            EVENT_NAMES.AGENT_ROLES_UNAVAILABLE,
           ),
       };
       try {

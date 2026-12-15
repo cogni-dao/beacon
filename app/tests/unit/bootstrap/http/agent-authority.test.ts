@@ -28,19 +28,23 @@ vi.mock("@/bootstrap/otel", () => ({
 vi.mock("@/shared/env", () => ({
   serverEnv: () => ({ APP_BASE_URL: "https://beacon.example" }),
 }));
-vi.mock("@/shared/observability", () => ({
-  createRequestContext: () => ({
-    reqId: "request",
-    log: { info: vi.fn(), error: vi.fn() },
-  }),
-  logRequestStart: vi.fn(),
-  logRequestEnd: vi.fn(),
-  logRequestError: vi.fn(),
-  makeLogger: vi.fn(),
-  statusBucket: String,
-  httpRequestsTotal: { inc: vi.fn() },
-  httpRequestDurationMs: { observe: vi.fn() },
-}));
+vi.mock("@/shared/observability", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/shared/observability/events")>();
+  return {
+    EVENT_NAMES: actual.EVENT_NAMES,
+    createRequestContext: () => ({
+      reqId: "request",
+      log: { info: vi.fn(), error: vi.fn() },
+    }),
+    logRequestStart: vi.fn(),
+    logRequestEnd: vi.fn(),
+    logRequestError: vi.fn(),
+    makeLogger: vi.fn(),
+    statusBucket: String,
+    httpRequestsTotal: { inc: vi.fn() },
+    httpRequestDurationMs: { observe: vi.fn() },
+  };
+});
 vi.mock("@/app/_lib/auth/session", () => ({
   getSessionUser: async () => ({ id: state.user }),
 }));
@@ -90,8 +94,10 @@ vi.mock("@/bootstrap/agent-authority", async () => {
     }),
   };
 });
+import { AGENT_HOST_EVENTS } from "@cogni/agent-grants/host";
 import { wrapRouteHandlerWithLogging } from "@/bootstrap/http/wrapRouteHandlerWithLogging";
 import { agentAccessRoute } from "@/app/_facades/agent-access.server";
+import { EVENT_NAMES } from "@/shared/observability/events";
 const user = {
   id: "caller",
   walletAddress: null,
@@ -115,6 +121,12 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 describe("HTTP authorization before effects", () => {
+  it("aligns AGENT_TOOL_AUTHZ and AGENT_ROLES_UNAVAILABLE with AGENT_HOST_EVENTS", () => {
+    expect(EVENT_NAMES.AGENT_TOOL_AUTHZ).toBe(AGENT_HOST_EVENTS.toolAuthz);
+    expect(EVENT_NAMES.AGENT_ROLES_UNAVAILABLE).toBe(
+      AGENT_HOST_EVENTS.rolesUnavailable,
+    );
+  });
   it("allows a live grant, then refuses its revocation and a store outage", async () => {
     const effect = vi.fn(async () => NextResponse.json({ saved: true }));
     const route = wrapRouteHandlerWithLogging(

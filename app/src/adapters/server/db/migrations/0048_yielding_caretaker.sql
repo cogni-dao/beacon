@@ -190,7 +190,7 @@ ALTER TABLE "work_item_leases" FORCE ROW LEVEL SECURITY;
 --> statement-breakpoint
 -- Beacon owns these existing payout tables. Internal agent identities must never become payees.
 CREATE FUNCTION agent_wallet_is_not_a_payee()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog, public AS $$
 BEGIN
   IF EXISTS (
     SELECT 1 FROM agent_principals ap JOIN users u ON u.id = ap.user_id
@@ -207,9 +207,9 @@ END
 $$;
 --> statement-breakpoint
 CREATE TRIGGER epoch_distribution_leaves_agent_wallet_is_not_a_payee
-BEFORE INSERT ON epoch_distribution_leaves
+BEFORE INSERT OR UPDATE OF account_lower ON epoch_distribution_leaves
 FOR EACH ROW EXECUTE FUNCTION agent_wallet_is_not_a_payee();
 --> statement-breakpoint
 CREATE TRIGGER distribution_settlement_leaves_agent_wallet_is_not_a_payee
-BEFORE INSERT ON distribution_settlement_leaves
+BEFORE INSERT OR UPDATE OF account_lower ON distribution_settlement_leaves
 FOR EACH ROW EXECUTE FUNCTION agent_wallet_is_not_a_payee();

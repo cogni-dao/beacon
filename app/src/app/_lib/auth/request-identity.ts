@@ -54,11 +54,12 @@ function safeCompare(a: string, b: string): boolean {
 
 export function extractBearerToken(authHeader: string | null): string | null {
   if (!authHeader) return null;
+  const trimmed = authHeader.trimStart();
   // Avoid regex backtracking: use startsWith + slice (O(n), no ReDoS risk).
   // Flagged by SonarQube on /^Bearer\s+(.+)$/i — the (.+) group allowed
   // super-linear backtracking on crafted Authorization headers.
-  if (!authHeader.toLowerCase().startsWith("bearer ")) return null;
-  const token = authHeader.slice(7).trimStart();
+  if (!trimmed.toLowerCase().startsWith("bearer ")) return null;
+  const token = trimmed.slice(7).trimStart();
   return token || null;
 }
 

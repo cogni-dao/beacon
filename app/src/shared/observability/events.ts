@@ -39,8 +39,9 @@ export const EVENT_NAMES = {
   // Wallet challenge and binding telemetry (@cogni/agent-grants/wallet).
   IDENTITY_WALLET_CHALLENGE_COMPLETE: "identity.wallet.challenge.complete",
   IDENTITY_WALLET_BIND_COMPLETE: "identity.wallet.bind.complete",
-  // Route-wrapper deny-by-default authorization denial (@cogni/agent-grants).
-  AGENT_TOOL_AUTHZ: "agent.tool.authz",
+  // Route-wrapper deny-by-default and role-store outage telemetry (@cogni/agent-grants/host).
+  AGENT_TOOL_AUTHZ: "agent_tool.authz",
+  AGENT_ROLES_UNAVAILABLE: "agent.roles.unavailable",
 } as const;
 
 export type EventName = (typeof EVENT_NAMES)[keyof typeof EVENT_NAMES];
