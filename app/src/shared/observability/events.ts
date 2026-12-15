@@ -36,6 +36,9 @@ export const EVENT_NAMES = {
   WORK_ITEMS_LIST_COMPLETE: "work.items.list_complete",
   // The EDO expectations read behind a work item's Metrics card (story.0033): one terminal event per request.
   WORK_EXPECTATIONS_READ: "work.expectations.read",
+  // Wallet challenge and binding telemetry (@cogni/agent-grants/wallet).
+  IDENTITY_WALLET_CHALLENGE_COMPLETE: "identity.wallet.challenge.complete",
+  IDENTITY_WALLET_BIND_COMPLETE: "identity.wallet.bind.complete",
 } as const;
 
 export type EventName = (typeof EVENT_NAMES)[keyof typeof EVENT_NAMES];

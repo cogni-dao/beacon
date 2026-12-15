@@ -7,10 +7,10 @@
  *   Pulls the framework-agnostic ContributionService from the container, maps
  *   SessionUser → Principal, and translates typed service errors to HTTP statuses.
  * Scope: Operator-side wiring only. Mirrors poly's identical handler set.
- * Invariants: VALIDATE_IO, AUTH_VIA_GETSESSIONUSER, KNOWLEDGE_MERGE_REQUIRES_ADMIN_SESSION,
- *   GOAL_CHANGE_IS_NODE_ADMIN (story.5101): a merge whose diff touches a `goal-*` row (or a
- *   goal-retiring edge) additionally requires node admin — enforced in ContributionService.merge
- *   on raw diff ids at the gated head; mapped here to 403 `authz_denied` / 503 `authz_unavailable`.
+ * Invariants: VALIDATE_IO, AUTH_VIA_GETSESSIONUSER, ONE_ADMIN_CHECK, MERGE_IS_NODE_ADMIN,
+ *   GOAL_CHANGE_IS_NODE_ADMIN (story.5101): merging or closing another principal's contribution
+ *   runs `agentAuthority.adminCheck` on `actor.userId` (bound wallets in Postgres, identical
+ *   for sessions and bearers); mapped here to 403 `authz_denied` / 503 `authz_unavailable`.
  * Side-effects: IO (HTTP response, Doltgres read/write via container service)
  * Links: https://node-template.cognidao.org/knowledge/knowledge-contribution-flow, packages/knowledge-store
  * @internal
@@ -49,6 +49,30 @@ import type { SessionUser } from "@cogni/node-shared";
 import { NextResponse } from "next/server";
 
 import { getContainer } from "@/bootstrap/container";
+import { sessionMutationOrigin } from "@/bootstrap/http/request-origin";
+
+/**
+ * Browser cookie mutations on contribution merge/close must match the canonical
+ * deployment Origin; bearer API callers authenticate via hashed credentials.
+ */
+export function guardSessionMutationOrigin(
+  request: Request
+): NextResponse | null {
+  const authz = request.headers.get("authorization") ?? "";
+  const bearer =
+    authz.toLowerCase().startsWith("bearer ") &&
+    authz.slice(7).trimStart().length > 0;
+  if (bearer) return null;
+  const origin = sessionMutationOrigin(request);
+  if (origin === "allow") return null;
+  return NextResponse.json(
+    { error: origin === "unavailable" ? "authz_unavailable" : "forbidden" },
+    {
+      status: origin === "unavailable" ? 503 : 403,
+      headers: { "cache-control": "no-store" },
+    }
+  );
+}
 
 function service() {
   const svc = getContainer().knowledgeContributionService;
@@ -418,14 +442,13 @@ export async function handleMerge(
 
   const principal = sessionUserToPrincipal(sessionUser, authSource(request));
   try {
-    // GOAL_CHANGE_IS_NODE_ADMIN is enforced inside ContributionService.merge
-    // (raw diff ids + expected head); this passes the acting wallet.
+    // ONE_ADMIN_CHECK / MERGE_IS_NODE_ADMIN is enforced inside ContributionService.merge
+    // on the acting userId alone (via bound wallets in Postgres for sessions and bearers alike).
     const result = await svc.merge({
       principal,
       contributionId,
       actor: {
         userId: sessionUser.id,
-        walletAddress: sessionUser.walletAddress ?? null,
       },
       ...(parsed.data.confidencePct != null
         ? { confidencePct: parsed.data.confidencePct }
@@ -482,10 +505,25 @@ export async function handleClose(
     await svc.close({
       principal,
       contributionId,
+      actor: {
+        userId: sessionUser.id,
+      },
       reason: parsed.data.reason,
     });
     return NextResponse.json({ contributionId, closed: true });
   } catch (e) {
+    if (e instanceof NodeAdminRequiredError) {
+      getContainer().log.warn(
+        {
+          errorCode: e.errorCode,
+          reason: e.reason,
+          action: e.action,
+          contributionId,
+          userId: sessionUser.id,
+        },
+        "knowledge.contributions.close_node_admin_refused"
+      );
+    }
     return mapError(e);
   }
 }

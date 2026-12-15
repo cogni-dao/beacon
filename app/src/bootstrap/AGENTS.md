@@ -122,3 +122,5 @@ Evaluation adoption: `evaluation-work-items.ts` delegates content/lease composit
 - Focus on runtime composition only
 
 `agent-authority.ts` composes the released tool authority and route twins. HTTP doors call authorizeRoute before effects. `http/request-origin.ts` checks the configured canonical deployment Origin for session mutations.
+
+`identity.ts` composes the wallet binding service with this node's SQL repository, clock, issuer and chain.

@@ -28,7 +28,7 @@ import Credentials from "next-auth/providers/credentials";
 import Discord from "next-auth/providers/discord";
 import Google from "next-auth/providers/google";
 import { getCsrfToken } from "next-auth/react";
-import { SiweMessage } from "siwe";
+import { siweMessageAddress, verifySiwe } from "@cogni/agent-grants/wallet";
 import { getServiceDb } from "@/adapters/server/db/drizzle.service-client";
 import { createBinding } from "@/adapters/server/identity/create-binding";
 import {
@@ -161,7 +161,6 @@ export const authOptions: NextAuthOptions = {
 						return null;
 					}
 
-					const siwe = new SiweMessage(credentials.message as string);
 					const nextAuthUrl = new URL(
 						process.env.NEXTAUTH_URL ?? "http://localhost:3000",
 					);
@@ -192,19 +191,20 @@ export const authOptions: NextAuthOptions = {
 					getLog().info(
 						{
 							nonce,
-							address: new SiweMessage(credentials.message as string).address,
+							address: siweMessageAddress(credentials.message as string),
 							msgHash: messageHash,
 						},
 						"[SIWE] Authorize attempt",
 					);
 
-					const result = await siwe.verify({
+					const result = await verifySiwe({
+						message: credentials.message as string,
 						signature: credentials.signature as string,
 						domain: nextAuthUrl.host,
 						nonce,
 					});
 
-					if (!result.success) {
+					if (!result.ok) {
 						getLog().error(
 							{ error: result.error },
 							"[SIWE] Verification failed",
@@ -212,14 +212,14 @@ export const authOptions: NextAuthOptions = {
 						return null;
 					}
 
-					const { data: fields } = result;
+					const fields = result;
 					// Pre-auth wallet lookup must use serviceDb (BYPASSRLS) because
 					// the user ID is unknown before authentication completes.
 					// Per DATABASE_RLS_SPEC.md: SIWE auth callback uses app_service role.
 					const db = getServiceDb();
 
 					// A bound wallet belongs to the existing principal, including an agent.
-					const walletKey = fields.address.toLowerCase();
+					const walletKey = fields.walletKey;
 					const bound = await db.query.userBindings.findFirst({
 						where: and(
 							eq(userBindings.provider, "wallet"),

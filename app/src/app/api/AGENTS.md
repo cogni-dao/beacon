@@ -5,7 +5,7 @@
 ## Metadata
 
 - **Owners:** @derek @core-dev
-- **Last reviewed:** 2026-10-02
+- **Last reviewed:** 2026-12-13
 - **Status:** draft
 
 ## Purpose
@@ -111,3 +111,5 @@ curl -X POST http://localhost:3000/api/v1/chat/completions \
 - v1 API prefix for versioned product routes
 
 Access lifecycle: `/api/v1/agent/access-requests`, `/agent/me`, `/admin/ai-access` (+ `/preview`), and `/agent-access/mine` (+ `/preview`) mount agent-grants/http; session mutations require canonical Origin; admin calls recheck DAO authority.
+
+Wallet ownership: `/api/v1/identity/wallet/challenge` and `/identity/wallet/bind` accept an authenticated caller; cookie mutations require the canonical Origin and binding requires a signed single-use challenge.

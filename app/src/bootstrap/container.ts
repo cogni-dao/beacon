@@ -64,7 +64,6 @@ import {
   bindEdoToolCapability,
   attributedCommitMessage,
   createKnowledgeCapability,
-  defaultCanMergeKnowledge,
   type EdoResolverPort,
   type KnowledgeStorePort,
   type NodeAdminAuthority,
@@ -193,7 +192,8 @@ import {
   resolveWorkItemsPrRepos,
 } from "@/bootstrap/capabilities/work-item-pr-facts";
 import { createMoveMetricPorts } from "@/bootstrap/capabilities/work-item-moves";
-import { createApproversNodeAdminAuthority } from "@/bootstrap/node-admin-gate";
+import { resolveAgentAuthority } from "@/bootstrap/agent-authority";
+import { createAdminCheckNodeAdminAuthority } from "@/bootstrap/node-admin-gate";
 import type { RateLimitBypassConfig } from "@/bootstrap/http/wrapPublicRoute";
 import { startProcessHealthPublisher } from "@/bootstrap/publishers";
 import type {
@@ -845,7 +845,9 @@ function createContainer(): Container {
   let edoCapability: EdoCapability;
   let edoResolver: EdoResolverPort | undefined;
   let knowledgeContributionService: ContributionService | undefined;
-  const nodeAdmin = createApproversNodeAdminAuthority();
+  const nodeAdmin = createAdminCheckNodeAdminAuthority(
+    () => resolveAgentAuthority().adminCheck,
+  );
   let knowledgeStorePort: KnowledgeStorePort | undefined;
   let doltgresWorkItems: WorkItemsDoltgresPort;
   let workItemArtifacts: WorkItemArtifactDeps | undefined;
@@ -1058,7 +1060,9 @@ function createContainer(): Container {
       : undefined;
     knowledgeContributionService = createContributionService({
       port: contributionPort,
-      canMergeKnowledge: defaultCanMergeKnowledge,
+      // ONE_ADMIN_CHECK: who may merge or close is decided by `agentAuthority.adminCheck`
+      // alone, for a session and a bearer alike, so the kind-based gate stays open.
+      canMergeKnowledge: () => true,
       rateLimit: { maxOpenPerPrincipal: 10 },
       // v0 write-pipeline: shape gate only on the contribution path.
       // Provenance is stamped by the adapter (`source_type='external'`,

@@ -183,3 +183,57 @@ describe("legacy agent principal backfill", () => {
     }
   });
 });
+
+describe("wallet challenge SQL adapter", () => {
+  it("serializes concurrent replacement and makes redemption single-use", async () => {
+    const { WalletBindingRepository } = await import(
+      "@/adapters/server/identity/wallet-binding.adapter"
+    );
+    const db = getSeedDb();
+    const url = process.env.DATABASE_SERVICE_URL;
+    if (!url) throw new Error("component PostgreSQL required");
+    const service = postgres(url, { max: 2 });
+    const userId = randomUUID();
+    const nonces = [
+      randomUUID().replaceAll("-", ""),
+      randomUUID().replaceAll("-", ""),
+    ];
+    const expiresAt = new Date(Date.now() + 60_000);
+    try {
+      await service`INSERT INTO users (id) VALUES (${userId})`;
+      const repository = new WalletBindingRepository(db);
+      await Promise.all(
+        nonces.map((nonce) =>
+          repository.insertNonce({
+            nonce,
+            userId,
+            expiresAt,
+            provider: "wallet",
+          }),
+        ),
+      );
+      const open =
+        await service`SELECT id FROM link_transactions WHERE user_id = ${userId} AND provider = 'wallet' AND consumed_at IS NULL`;
+      expect(open).toHaveLength(1);
+      const nonce = open[0]?.id;
+      if (typeof nonce !== "string") throw new Error("open nonce missing");
+      const consume = () =>
+        repository.transaction((tx) =>
+          tx.consumeNonce({
+            nonce,
+            userId,
+            now: new Date(),
+            provider: "wallet",
+          }),
+        );
+      expect((await Promise.all([consume(), consume()])).sort()).toEqual([
+        false,
+        true,
+      ]);
+    } finally {
+      await service`DELETE FROM link_transactions WHERE user_id = ${userId}`;
+      await service`DELETE FROM users WHERE id = ${userId}`;
+      await service.end();
+    }
+  });
+});

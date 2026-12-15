@@ -577,13 +577,15 @@ it("forwards provider token caps and secret masking to the completion boundary",
   const { InProcCompletionUnitAdapter } = await import("@/adapters/server/ai/inproc-completion-unit.adapter");
   const completion = vi.fn(async () => ({
     stream: (async function* () { yield { type: "done" as const }; })(),
-    final: Promise.resolve({ ok: true as const, requestId: "run-1", content: "ok" }),
+    final: Promise.resolve({ ok: true as const, requestId: "run-1", content: "ok", litellmCallId: "call-1" }),
   }));
   const adapter = new InProcCompletionUnitAdapter({ llmService: {} as never, accountService: {} as never, clock: {} as never, aiTelemetry: {} as never, langfuse: undefined, nodeId: "node" }, completion);
-  const result = runInScope({ billing, llmService: {} as never, usageSource: "litellm" }, () => adapter.executeCompletionUnit({
-    messages: [], model: "test", runContext: { runId: "run-1", attempt: 0, graphId: "langgraph:fixture" }, maxTokens: 8192, maskContent: true,
-  }));
-  for await (const _event of result.stream) { /* drain */ }
-  await result.final;
+  await runInScope({ billing, llmService: {} as never, usageSource: "litellm" }, async () => {
+    const result = adapter.executeCompletionUnit({
+      messages: [], model: "test", runContext: { runId: "run-1", attempt: 0, graphId: "langgraph:fixture" }, maxTokens: 8192, maskContent: true,
+    });
+    for await (const _event of result.stream) { /* drain */ }
+    await result.final;
+  });
   expect(completion).toHaveBeenCalledWith(expect.objectContaining({ maxTokens: 8192, caller: expect.objectContaining({ maskContent: true }) }));
 });

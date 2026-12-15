@@ -8,15 +8,16 @@ import {
 import { LANGGRAPH_CATALOG } from "@cogni/node-template-graphs";
 import { getServiceDb } from "@/adapters/server/db/drizzle.service-client";
 import { nodeExtensions } from "@/node-extensions";
-import { getContainer } from "./container";
 import { BEACON_CORE_TOOL_BUNDLE } from "./ai/evaluation-baseline";
+import { getContainer } from "./container";
+import { createApproversNodeAdminAuthority } from "./node-admin-gate";
 
 export function resolveAgentAuthority() {
   const container = getContainer();
   return createAgentToolAuthority({
     sql: getServiceDb().$client,
     routes: nodeExtensions.routes,
-    nodeAdmin: container.nodeAdmin,
+    nodeAdmin: createApproversNodeAdminAuthority(),
     log: container.log,
     tools: BEACON_CORE_TOOL_BUNDLE.map(({ contract }) => ({
       id: contract.name,

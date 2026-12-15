@@ -8,13 +8,14 @@ const mocks = vi.hoisted(() => ({
   insert: vi.fn(),
   createBinding: vi.fn(),
 }));
-vi.mock("siwe", () => ({
-  SiweMessage: class {
-    address = "0xAbCd000000000000000000000000000000000000";
-    async verify() {
-      return { success: true, data: { address: this.address } };
-    }
-  },
+vi.mock("@cogni/agent-grants/wallet", () => ({
+  siweMessageAddress: () => "0xAbCd000000000000000000000000000000000000",
+  verifySiwe: async () => ({
+    ok: true,
+    address: "0xAbCd000000000000000000000000000000000000",
+    walletKey: "0xabcd000000000000000000000000000000000000",
+    nonce: "nonce",
+  }),
 }));
 vi.mock("next-auth/react", () => ({
   getCsrfToken: vi.fn().mockResolvedValue("nonce"),
