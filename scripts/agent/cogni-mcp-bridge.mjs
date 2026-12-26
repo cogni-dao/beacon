@@ -68,21 +68,32 @@ function parseNodeSlug(repoSpecPath) {
 	try {
 		const raw = fs.readFileSync(repoSpecPath, "utf8");
 		let inIntent = false;
+		let intentIndent = 0;
 		for (const line of raw.split(/\r?\n/)) {
-			if (/^intent:\s*$/.test(line)) {
+			const trimmed = line.trim();
+			if (!trimmed || trimmed.startsWith("#")) continue;
+			const indent = line.length - line.trimStart().length;
+			if (/^intent:\s*(?:#.*)?$/.test(line)) {
 				inIntent = true;
+				intentIndent = indent;
 				continue;
 			}
-			if (inIntent && /^\S/.test(line)) {
+			if (inIntent && indent <= intentIndent) {
 				inIntent = false;
 			}
 			if (inIntent) {
-				const m = line.match(/^\s+name:\s*(.+?)\s*$/);
-				if (m) return m[1].replace(/["']/g, "").trim();
+				const m = line.match(/^(\s+)name:\s*(.+?)\s*$/);
+				if (m) {
+					const val = m[2]
+						.replace(/\s+#.*$/, "")
+						.replace(/^["']|["']$/g, "")
+						.trim();
+					return val || null;
+				}
 			}
 		}
 	} catch {}
-	return "";
+	return null;
 }
 
 function readEnvValue(filePath, keyName) {
@@ -136,15 +147,19 @@ function deriveMcpUrl(slug, target) {
 			return null;
 		candidate = `http://localhost:${portNum}/api/v1/mcp`;
 	} else {
-		if (slug && !DNS_LABEL_RE.test(slug)) return null;
+		// Fail closed: a missing/unparseable slug must never fall back to the operator apex hub.
+		if (!slug || !DNS_LABEL_RE.test(slug)) return null;
 		if (target === "test") {
-			candidate =
-				!slug || slug === "operator" || slug === "cogni-template"
-					? "https://test.cognidao.org/api/v1/mcp"
-					: `https://${slug}-test.cognidao.org/api/v1/mcp`;
+			if (slug === "operator" || slug === "cogni-template") {
+				candidate = "https://test.cognidao.org/api/v1/mcp";
+			} else {
+				const testLabel = `${slug}-test`;
+				if (!DNS_LABEL_RE.test(testLabel)) return null;
+				candidate = `https://${testLabel}.cognidao.org/api/v1/mcp`;
+			}
 		} else {
 			candidate =
-				!slug || slug === "operator" || slug === "cogni-template"
+				slug === "operator" || slug === "cogni-template"
 					? "https://cognidao.org/api/v1/mcp"
 					: `https://${slug}.cognidao.org/api/v1/mcp`;
 		}
@@ -303,7 +318,15 @@ async function postUpstream(cfg, rawLine, timeoutMs = LIVE_TIMEOUT_MS) {
 	if (res.status === 202 || res.status === 204) {
 		return { status: res.status, payloads: [] };
 	}
+	const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
+	const declaredLength = Number(res.headers.get("content-length") || "0");
+	if (Number.isFinite(declaredLength) && declaredLength > MAX_RESPONSE_BYTES) {
+		return { status: 502, error: "upstream response too large", payloads: [] };
+	}
 	const text = await res.text();
+	if (Buffer.byteLength(text, "utf8") > MAX_RESPONSE_BYTES) {
+		return { status: 502, error: "upstream response too large", payloads: [] };
+	}
 	if (!res.ok) {
 		return { status: res.status, error: `HTTP ${res.status}`, payloads: [] };
 	}

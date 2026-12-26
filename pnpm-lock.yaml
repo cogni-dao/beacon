@@ -1447,7 +1447,7 @@ packages:
       '@cogni/ai-tools': '>=0.16.0 <1'
 
   '@cogni-dao/local-dev@https://github.com/cogni-dao/node-template/releases/download/local-dev-v0.1.5/cogni-dao-local-dev-0.1.5.tgz':
-    resolution: {tarball: https://github.com/cogni-dao/node-template/releases/download/local-dev-v0.1.5/cogni-dao-local-dev-0.1.5.tgz}
+    resolution: {integrity: sha512-2Ru4usiRtNw4zsdLnUpjTRiADmMnJm6UMawPrGJJPbhOJSKgAAU2+h4a4dqfcrsyS7VcIB1OsjoNH+++s61ZVg==, tarball: https://github.com/cogni-dao/node-template/releases/download/local-dev-v0.1.5/cogni-dao-local-dev-0.1.5.tgz}
     version: 0.1.5
     hasBin: true
 

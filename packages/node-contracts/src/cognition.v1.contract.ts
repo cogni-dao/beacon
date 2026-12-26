@@ -31,6 +31,17 @@ export const CognitionSkillPointerSchema = z.object({
 });
 export type CognitionSkillPointer = z.infer<typeof CognitionSkillPointerSchema>;
 
+/** Content-free governing discovery; `narrowToSkills` in `@cogni-dao/node-mcp` reads `governingIndex`. */
+export const CognitionGoverningPointerSchema = z.object({
+	id: z.string(),
+	domain: z.string(),
+	entryType: z.string(),
+	useWhen: z.string(),
+});
+export type CognitionGoverningPointer = z.infer<
+	typeof CognitionGoverningPointerSchema
+>;
+
 export const CognitionDomainPointerSchema = z.object({
 	domain: z.string(),
 	description: z.string().nullable(),
@@ -54,6 +65,8 @@ export const CognitionBundleResponseSchema = z.object({
 	toolingInvariants: z.array(z.string()),
 	/** Live from the hub: cognition entries (skill/guide/playbook), index only. */
 	skillsIndex: z.array(CognitionSkillPointerSchema),
+	/** Content-free governing index read by MCP `skill_list` (`narrowToSkills`). */
+	governingIndex: z.array(CognitionGoverningPointerSchema).default([]),
 	/** Live from the hub: registered domains the agent should RECALL first. */
 	domainPointers: z.array(CognitionDomainPointerSchema),
 	/** Recall + contribute pointers (paths, not bodies). */

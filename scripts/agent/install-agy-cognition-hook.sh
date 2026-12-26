@@ -18,7 +18,9 @@ CONFIG_PATH="$CONFIG_DIR/hooks.json"
 
 mkdir -p "$HOOK_DIR" "$CONFIG_DIR"
 
-cat >"$HOOK_PATH" <<'HOOK'
+TMP_HOOK="$(mktemp "$HOOK_DIR/.cogni-session-cognition.XXXXXX")"
+trap 'rm -f "$TMP_HOOK"' EXIT
+cat >"$TMP_HOOK" <<'HOOK'
 #!/usr/bin/env bash
 # Cogni user-level Antigravity SessionStart hook.
 #
@@ -41,16 +43,17 @@ json_get() {
   if command -v python3 >/dev/null 2>&1; then
     printf '%s' "$hook_input" | python3 -c "
 import json, sys
+expr = sys.argv[1]
 try:
     d = json.load(sys.stdin)
 except Exception:
     sys.exit(0)
-if 'conversationId' in '''$expr''':
+if 'conversationId' in expr:
     v = d.get('conversationId') or ''
 else:
     v = d.get('cwd') or (d.get('workspacePaths') or [''])[0] or ''
 print(v)
-" 2>/dev/null || true
+" "$expr" 2>/dev/null || true
   fi
 }
 
@@ -137,15 +140,22 @@ ensure_env_cogni_link() {
 ensure_env_cogni_link
 
 node_slug="$(awk '
-  /^intent:/ { in_intent = 1; next }
+  /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+  /^intent:[[:space:]]*(#.*)?$/ { in_intent = 1; next }
   in_intent && /^[^[:space:]]/ { in_intent = 0 }
-  in_intent && /^[[:space:]]+name:/ {
-    sub(/^[[:space:]]+name:[[:space:]]*/, ""); gsub(/["'\''"]/, ""); print; exit
+  in_intent && /^[[:space:]]+name:[[:space:]]*/ {
+    sub(/^[[:space:]]+name:[[:space:]]*/, ""); sub(/[[:space:]]+#.*$/, ""); gsub(/["'\''"]/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit
   }
 ' .cogni/repo-spec.yaml 2>/dev/null)"
 
+# Fail closed: never interpolate an unvalidated or missing slug into a URL carrying a bearer token.
+if [[ -z "$node_slug" || ! "$node_slug" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$ ]]; then
+  printf '{}\n'
+  exit 0
+fi
+
 case "$node_slug" in
-  operator | cogni-template | "") url="https://cognidao.org/api/v1/cognition" ;;
+  operator | cogni-template) url="https://cognidao.org/api/v1/cognition" ;;
   *) url="https://${node_slug}.cognidao.org/api/v1/cognition" ;;
 esac
 
@@ -153,7 +163,8 @@ agent_key="${COGNI_NODE_API_KEY:-$(read_env_file_value COGNI_NODE_API_KEY)}"
 
 fetch_bundle() {
   if [[ -n "$agent_key" ]]; then
-    curl -fsS --max-time "$FETCH_TIMEOUT" -H "Authorization: Bearer ${agent_key}" "$url" 2>/dev/null \
+    printf 'header = "Authorization: Bearer %s"\n' "$agent_key" \
+      | curl -fsS --max-time "$FETCH_TIMEOUT" --config - "$url" 2>/dev/null \
       | jq -r '.markdown // empty' 2>/dev/null
   else
     curl -fsS --max-time "$FETCH_TIMEOUT" "$url" 2>/dev/null \
@@ -163,9 +174,12 @@ fetch_bundle() {
 
 write_cache_atomic() {
   mkdir -p "$(dirname "$CACHE_FILE")" 2>/dev/null || return 0
-  local tmp="${CACHE_FILE}.tmp.$$"
-  printf '%s\n' "$1" >"$tmp" 2>/dev/null && mv -f "$tmp" "$CACHE_FILE" 2>/dev/null
-  rm -f "$tmp" 2>/dev/null
+  local tmp
+  tmp="$(mktemp "$(dirname "$CACHE_FILE")/.cognition-cache.XXXXXX" 2>/dev/null)" || return 0
+  if printf '%s\n' "$1" >"$tmp" 2>/dev/null && mv -f "$tmp" "$CACHE_FILE" 2>/dev/null; then
+    return 0
+  fi
+  rm -f "$tmp" 2>/dev/null || true
 }
 
 cache_is_repo_tracked() {
@@ -217,9 +231,12 @@ EOF
 emit_inject_steps "$notice"
 HOOK
 
-chmod +x "$HOOK_PATH"
+chmod 755 "$TMP_HOOK"
+mv -f "$TMP_HOOK" "$HOOK_PATH"
+trap - EXIT
 
 node - "$CONFIG_PATH" "$HOOK_PATH" <<'NODE'
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const [configPath, hookPath] = process.argv.slice(2);
 
@@ -228,8 +245,16 @@ if (fs.existsSync(configPath)) {
   const raw = fs.readFileSync(configPath, "utf8").trim();
   if (raw) {
     data = JSON.parse(raw);
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error(`Expected JSON object in ${configPath}`);
+    }
   }
 }
+
+let mode = 0o600;
+try {
+  mode = fs.statSync(configPath).mode & 0o777;
+} catch {}
 
 data["cogni-cognition"] = {
   SessionStart: [
@@ -241,9 +266,17 @@ data["cogni-cognition"] = {
   ],
 };
 
-const tmp = `${configPath}.tmp.${process.pid}`;
-fs.writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`);
-fs.renameSync(tmp, configPath);
+const tmp = `${configPath}.tmp.${process.pid}.${crypto.randomBytes(6).toString("hex")}`;
+try {
+  fs.writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`, { flag: "wx", mode });
+  fs.chmodSync(tmp, mode);
+  fs.renameSync(tmp, configPath);
+} catch (err) {
+  try {
+    fs.unlinkSync(tmp);
+  } catch {}
+  throw err;
+}
 NODE
 
 cat <<EOF

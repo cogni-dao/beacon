@@ -27,6 +27,7 @@
 import {
 	CognitionBundleResponseSchema,
 	type CognitionDomainPointer,
+	type CognitionGoverningPointer,
 	type CognitionSkillPointer,
 } from "@cogni/node-contracts";
 import { resolveGoals } from "@cogni/knowledge-store";
@@ -83,6 +84,7 @@ export const GET = wrapRouteHandlerWithLogging(
 		const generatedAt = new Date().toISOString();
 
 		const skillsIndex: CognitionSkillPointer[] = [];
+		const governingIndex: CognitionGoverningPointer[] = [];
 		const domainPointers: CognitionDomainPointer[] = [];
 		// The current node's orientation entry id, by `<slug>-agent-orientation`
 		// convention — captured during the scan, its excerpt fetched below. A
@@ -115,11 +117,18 @@ export const GET = wrapRouteHandlerWithLogging(
 						orientationId = r.id;
 					}
 					if (!isCognitionEntry(r.entryType)) continue;
+					const entryType = r.entryType ?? "guide";
 					skillsIndex.push({
 						id: r.id,
 						title: r.title,
-						entryType: r.entryType ?? "guide",
+						entryType,
 						domain: r.domain,
+					});
+					governingIndex.push({
+						id: r.id,
+						domain: r.domain,
+						entryType,
+						useWhen: r.useWhen ?? r.title,
 					});
 				}
 			}
@@ -182,6 +191,7 @@ export const GET = wrapRouteHandlerWithLogging(
 				generatedAt,
 				toolingInvariants,
 				skillsIndex,
+				governingIndex,
 				domainPointers,
 				recallProtocol,
 				markdown,

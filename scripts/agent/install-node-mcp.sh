@@ -46,9 +46,10 @@ CODEX_CONFIG="$CODEX_HOME_DIR/config.toml"
 CLAUDE_CONFIG="${CLAUDE_CONFIG_PATH:-$HOME/.claude.json}"
 
 mkdir -p "$BRIDGE_DIR" "$GEMINI_HOME_DIR/config" "$CODEX_HOME_DIR"
+chmod 700 "$BRIDGE_DIR" 2>/dev/null || true
 
-# 1. Atomic bridge install (0755) with cleanup trap
-TMP_BRIDGE="$BRIDGE_PATH.tmp.$$"
+# 1. Atomic bridge install (0755) with mktemp + cleanup trap
+TMP_BRIDGE="$(mktemp "$BRIDGE_DIR/.cogni-mcp-bridge.XXXXXX")"
 trap 'rm -f "$TMP_BRIDGE"' EXIT
 cp "$BRIDGE_SRC" "$TMP_BRIDGE"
 chmod 755 "$TMP_BRIDGE"
@@ -57,6 +58,7 @@ trap - EXIT
 
 # 2. Reconcile Antigravity, Codex, and Claude Code configs atomically
 node - "$BRIDGE_PATH" "$AGY_CONFIG" "$CODEX_CONFIG" "$CLAUDE_CONFIG" <<'NODE'
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -65,7 +67,8 @@ const [bridgePath, agyConfigPath, codexConfigPath, claudeConfigPath] = process.a
 function writeFileAtomic(filePath, content, mode) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const targetMode = mode === undefined ? 0o600 : mode;
-  const tmp = `${filePath}.tmp.${process.pid}.${Date.now()}`;
+  const nonce = crypto.randomBytes(6).toString("hex");
+  const tmp = `${filePath}.tmp.${process.pid}.${nonce}`;
   try {
     fs.writeFileSync(tmp, content, { flag: "wx", mode: targetMode });
     fs.chmodSync(tmp, targetMode);
@@ -83,7 +86,10 @@ function readJsonObject(filePath) {
   const raw = fs.readFileSync(filePath, "utf8").trim();
   if (!raw) return {};
   const parsed = JSON.parse(raw);
-  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`Expected JSON object in ${filePath}`);
+  }
+  return parsed;
 }
 
 function existingMode(filePath) {
@@ -94,26 +100,140 @@ function existingMode(filePath) {
   }
 }
 
+function parseTomlTableHeader(line) {
+  let i = 0;
+  while (i < line.length && (line[i] === " " || line[i] === "\t")) i++;
+  if (line[i] !== "[") return null;
+  const isArray = line[i + 1] === "[";
+  i += isArray ? 2 : 1;
+  const segments = [];
+  while (true) {
+    while (i < line.length && (line[i] === " " || line[i] === "\t")) i++;
+    if (i >= line.length) return null;
+    let seg = "";
+    if (line[i] === '"') {
+      i++;
+      while (i < line.length && line[i] !== '"') {
+        if (line[i] === "\\" && i + 1 < line.length) {
+          i++;
+          seg += line[i++];
+        } else {
+          seg += line[i++];
+        }
+      }
+      if (line[i] !== '"') return null;
+      i++;
+    } else if (line[i] === "'") {
+      i++;
+      while (i < line.length && line[i] !== "'") seg += line[i++];
+      if (line[i] !== "'") return null;
+      i++;
+    } else {
+      const start = i;
+      while (i < line.length && /[A-Za-z0-9_-]/.test(line[i])) i++;
+      if (i === start) return null;
+      seg = line.slice(start, i);
+    }
+    segments.push(seg);
+    while (i < line.length && (line[i] === " " || line[i] === "\t")) i++;
+    if (line[i] === ".") {
+      i++;
+      continue;
+    }
+    if (isArray) {
+      if (line[i] !== "]" || line[i + 1] !== "]") return null;
+      i += 2;
+    } else {
+      if (line[i] !== "]") return null;
+      i += 1;
+    }
+    while (i < line.length && (line[i] === " " || line[i] === "\t")) i++;
+    if (i < line.length && line[i] !== "#") return null;
+    return segments;
+  }
+}
+
+function advanceMultilineState(line, state) {
+  let i = 0;
+  while (i < line.length) {
+    if (state === '"""') {
+      if (line[i] === "\\") {
+        i += 2;
+        continue;
+      }
+      if (line.startsWith('"""', i)) {
+        state = null;
+        i += 3;
+        continue;
+      }
+      i++;
+    } else if (state === "'''") {
+      if (line.startsWith("'''", i)) {
+        state = null;
+        i += 3;
+        continue;
+      }
+      i++;
+    } else if (line[i] === "#") {
+      break;
+    } else if (line.startsWith('"""', i)) {
+      state = '"""';
+      i += 3;
+    } else if (line.startsWith("'''", i)) {
+      state = "'''";
+      i += 3;
+    } else if (line[i] === '"') {
+      i++;
+      while (i < line.length && line[i] !== '"') {
+        if (line[i] === "\\") i += 2;
+        else i++;
+      }
+      i++;
+    } else if (line[i] === "'") {
+      i++;
+      while (i < line.length && line[i] !== "'") i++;
+      i++;
+    } else {
+      i++;
+    }
+  }
+  return state;
+}
+
 function stripCogninodeToml(raw) {
-  let out = raw.replace(/\n?# BEGIN COGNI CODEX MCP[\s\S]*?# END COGNI CODEX MCP\n?/g, "\n");
-  out = out.replace(/^# (?:BEGIN|END) COGNI CODEX MCP\s*$/gm, "");
-  // Remove any pre-existing unmarked [mcp_servers.cogni-node] (and subtables) to prevent duplicate TOML headers.
-  // Match both [table] and [[array.table]] headers (including trailing comments) and normalize quoted segments.
-  const lines = out.split(/\r?\n/);
+  // Single multiline-string-aware pass: handles both matched # BEGIN/# END markers
+  // (ignored inside """/''' strings) and unmarked [mcp_servers.cogni-node] tables.
+  const lines = raw.split(/\r?\n/);
+  const drop = new Array(lines.length).fill(false);
+  let multiline = null;
+  let blockStart = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (multiline === null) {
+      if (blockStart === -1 && /^# BEGIN COGNI CODEX MCP[ \t]*$/.test(line)) {
+        blockStart = i;
+      } else if (blockStart !== -1 && /^# END COGNI CODEX MCP[ \t]*$/.test(line)) {
+        for (let k = blockStart; k <= i; k++) drop[k] = true;
+        blockStart = -1;
+        continue;
+      }
+    }
+    multiline = advanceMultilineState(line, multiline);
+  }
+
   const kept = [];
   let skipping = false;
-  for (const line of lines) {
-    const header = line.match(/^\s*\[\[?([^\]]+?)\]\]?\s*(?:#.*)?$/);
-    if (header) {
-      const normalized = header[1]
-        .trim()
-        .split(".")
-        .map((seg) => seg.trim().replace(/^["']|["']$/g, ""))
-        .join(".");
-      skipping =
-        normalized === "mcp_servers.cogni-node" ||
-        normalized.startsWith("mcp_servers.cogni-node.");
+  multiline = null;
+  for (let i = 0; i < lines.length; i++) {
+    if (drop[i]) continue;
+    const line = lines[i];
+    if (multiline === null) {
+      const segments = parseTomlTableHeader(line);
+      if (segments) {
+        skipping = segments[0] === "mcp_servers" && segments[1] === "cogni-node";
+      }
     }
+    multiline = advanceMultilineState(line, multiline);
     if (!skipping) kept.push(line);
   }
   return kept.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd();

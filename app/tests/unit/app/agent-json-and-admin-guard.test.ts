@@ -95,6 +95,14 @@ describe("agent.json permissions discovery and attribution ONE_ADMIN_CHECK guard
     );
     expect(body.actions.requestPermission.method).toBe("POST");
     expect(body.actions.listMyPermissions.method).toBe("GET");
+    expect(body.endpoints.mcp).toBe("https://beacon-test.cognidao.org/api/v1/mcp");
+    expect(body.mcp).toMatchObject({
+      endpoint: "https://beacon-test.cognidao.org/api/v1/mcp",
+      transport: "streamable-http",
+      stateless: true,
+    });
+    expect(body.mcp.readTools).toHaveLength(10);
+    expect(Object.keys(body.mcp.writeTools)).toHaveLength(4);
   });
 
   it("enforces ONE_ADMIN_CHECK with allow/denied/unavailable semantics", async () => {
