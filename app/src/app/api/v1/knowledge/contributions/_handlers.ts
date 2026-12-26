@@ -25,6 +25,7 @@ import {
 import {
   CitationTargetNotFoundError,
   CitationTypeMismatchError,
+  ConfidencePolicyError,
   ContributionConflictError,
   ContributionForbiddenError,
   ContributionNotFoundError,
@@ -103,6 +104,8 @@ function mapError(e: unknown): NextResponse {
   if (e instanceof DomainNotRegisteredError)
     return NextResponse.json({ error: e.message }, { status: 400 });
   if (e instanceof EmptyKnowledgePatchError)
+    return NextResponse.json({ error: e.message }, { status: 400 });
+  if (e instanceof ConfidencePolicyError)
     return NextResponse.json({ error: e.message }, { status: 400 });
   // GOAL_CHANGE_IS_NODE_ADMIN — refused before any side effect.
   if (e instanceof NodeAdminRequiredError)

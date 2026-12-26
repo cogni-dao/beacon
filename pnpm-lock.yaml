@@ -60,26 +60,29 @@ importers:
         specifier: ^1.7.0
         version: 1.11.2
       '@cogni-dao/knowledge-store':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
+        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
       '@cogni-dao/metrics':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
+        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
+      '@cogni-dao/node-mcp':
+        specifier: https://github.com/cogni-dao/node-template/releases/download/node-mcp-v0.1.0/cogni-dao-node-mcp-0.1.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/node-mcp-v0.1.0/cogni-dao-node-mcp-0.1.0.tgz(react@19.0.0)
       '@cogni-dao/node-migrator':
         specifier: https://github.com/cogni-dao/node-template/releases/download/node-migrator-v0.1.0/cogni-dao-node-migrator-0.1.0.tgz
         version: https://github.com/cogni-dao/node-template/releases/download/node-migrator-v0.1.0/cogni-dao-node-migrator-0.1.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
       '@cogni-dao/work-items':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
+        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
       '@cogni/agent-grants':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz
-        version: '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz
+        version: '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
       '@cogni/ai-core':
         specifier: workspace:*
         version: link:../packages/ai-core
       '@cogni/ai-tools':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz
-        version: '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz)'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz
+        version: '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz)'
       '@cogni/aragon-osx':
         specifier: workspace:*
         version: link:../packages/aragon-osx
@@ -106,7 +109,7 @@ importers:
         version: link:../packages/db-schema
       '@cogni/extension-kit':
         specifier: https://github.com/cogni-dao/node-template/releases/download/extension-kit-v0.1.0/cogni-dao-extension-kit-0.1.0.tgz
-        version: '@cogni-dao/extension-kit@https://github.com/cogni-dao/node-template/releases/download/extension-kit-v0.1.0/cogni-dao-extension-kit-0.1.0.tgz(@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10))(@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz))'
+        version: '@cogni-dao/extension-kit@https://github.com/cogni-dao/node-template/releases/download/extension-kit-v0.1.0/cogni-dao-extension-kit-0.1.0.tgz(@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10))(@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz))'
       '@cogni/financial-ledger':
         specifier: workspace:*
         version: link:../packages/financial-ledger
@@ -124,13 +127,13 @@ importers:
         version: link:../packages/ingestion-core
       '@cogni/knowledge-base':
         specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-base-v0.7.0/cogni-dao-knowledge-base-0.7.0.tgz
-        version: '@cogni-dao/knowledge-base@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-v0.7.0/cogni-dao-knowledge-base-0.7.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@opentelemetry/api@1.9.1)(postgres@3.4.9)'
+        version: '@cogni-dao/knowledge-base@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-v0.7.0/cogni-dao-knowledge-base-0.7.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@opentelemetry/api@1.9.1)(postgres@3.4.9)'
       '@cogni/knowledge-base-ui':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.31.0/cogni-dao-knowledge-base-ui-0.31.0.tgz
-        version: '@cogni-dao/knowledge-base-ui@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.31.0/cogni-dao-knowledge-base-ui-0.31.0.tgz(vuqlr7vc2ttfv5oinm5hrydif4)'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.41.0/cogni-dao-knowledge-base-ui-0.41.0.tgz
+        version: '@cogni-dao/knowledge-base-ui@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.41.0/cogni-dao-knowledge-base-ui-0.41.0.tgz(4bslg3r6ipi7wg6of4t3hupkby)'
       '@cogni/knowledge-store':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
-        version: '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
+        version: '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz'
       '@cogni/langgraph-graphs':
         specifier: workspace:*
         version: link:../packages/langgraph-graphs
@@ -172,7 +175,7 @@ importers:
         version: '@cogni-dao/scheduling@https://github.com/cogni-dao/node-template/releases/download/scheduling-v0.1.0/cogni-dao-scheduling-0.1.0.tgz(postgres@3.4.9)'
       '@cogni/shared-langgraph-graphs':
         specifier: https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz
-        version: '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(l5m6cztmaftokgsdk3i6wptw5e)'
+        version: '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(ltjf3g355di5dbt5vrrae5azv4)'
       '@cogni/substrate-health':
         specifier: https://github.com/cogni-dao/node-template/releases/download/substrate-health-v0.3.0/cogni-dao-substrate-health-0.3.0.tgz
         version: '@cogni-dao/substrate-health@https://github.com/cogni-dao/node-template/releases/download/substrate-health-v0.3.0/cogni-dao-substrate-health-0.3.0.tgz'
@@ -180,8 +183,8 @@ importers:
         specifier: https://github.com/cogni-dao/node-template/releases/download/ui-theme-v0.1.1/cogni-dao-ui-theme-0.1.1.tgz
         version: '@cogni-dao/ui-theme@https://github.com/cogni-dao/node-template/releases/download/ui-theme-v0.1.1/cogni-dao-ui-theme-0.1.1.tgz'
       '@cogni/work-items':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
-        version: '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
+        version: '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz'
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
@@ -391,7 +394,7 @@ importers:
         version: 0.0.1
       siwe:
         specifier: ^3.0.0
-        version: 3.0.0(ethers@5.8.0)
+        version: 3.0.0(ethers@5.8.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))
       tailwind-merge:
         specifier: ^3.3.1
         version: 3.6.0
@@ -478,29 +481,29 @@ importers:
   graphs:
     dependencies:
       '@cogni-dao/knowledge-store':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
+        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
       '@cogni-dao/metrics':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
+        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
       '@cogni-dao/work-items':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
+        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
       '@cogni/agent-grants':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz
-        version: '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz
+        version: '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
       '@cogni/ai-core':
         specifier: workspace:*
         version: link:../packages/ai-core
       '@cogni/ai-tools':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz
-        version: '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz)'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz
+        version: '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz)'
       '@cogni/langgraph-graphs':
         specifier: workspace:*
         version: link:../packages/langgraph-graphs
       '@cogni/shared-langgraph-graphs':
         specifier: https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz
-        version: '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(l5m6cztmaftokgsdk3i6wptw5e)'
+        version: '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(ltjf3g355di5dbt5vrrae5azv4)'
       ws:
         specifier: 8.21.0
         version: 8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)
@@ -537,23 +540,23 @@ importers:
   packages/ai-tools:
     dependencies:
       '@cogni-dao/knowledge-store':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
+        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
       '@cogni-dao/metrics':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
+        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
       '@cogni-dao/work-items':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
+        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
       '@cogni/ai-core':
         specifier: workspace:*
         version: link:../ai-core
       '@cogni/ai-tools':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz
-        version: '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz)'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz
+        version: '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz)'
       '@cogni/knowledge-store':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
-        version: '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
+        version: '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz'
       '@types/json-schema':
         specifier: ^7.0.15
         version: 7.0.15
@@ -726,11 +729,11 @@ importers:
   packages/db-schema:
     dependencies:
       '@cogni-dao/metrics':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
+        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
       '@cogni/agent-grants':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz
-        version: '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz
+        version: '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
       drizzle-orm:
         specifier: ^0.44.7
         version: 0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9)
@@ -749,10 +752,10 @@ importers:
         version: link:../ai-tools
       '@cogni/knowledge-base':
         specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-base-v0.7.0/cogni-dao-knowledge-base-0.7.0.tgz
-        version: '@cogni-dao/knowledge-base@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-v0.7.0/cogni-dao-knowledge-base-0.7.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@opentelemetry/api@1.9.1)(postgres@3.4.9)'
+        version: '@cogni-dao/knowledge-base@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-v0.7.0/cogni-dao-knowledge-base-0.7.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@opentelemetry/api@1.9.1)(postgres@3.4.9)'
       '@cogni/knowledge-store':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
-        version: '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
+        version: '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz'
       drizzle-orm:
         specifier: ^0.44.7
         version: 0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9)
@@ -834,29 +837,29 @@ importers:
   packages/langgraph-graphs:
     dependencies:
       '@cogni-dao/knowledge-store':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
+        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
       '@cogni-dao/metrics':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
+        specifier: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
       '@cogni-dao/work-items':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
-        version: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
+        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
+        version: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
       '@cogni/agent-grants':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz
-        version: '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz
+        version: '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
       '@cogni/ai-core':
         specifier: workspace:*
         version: link:../ai-core
       '@cogni/ai-tools':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz
-        version: '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz)'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz
+        version: '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz)'
       '@cogni/beacon-ai-tools':
         specifier: workspace:*
         version: link:../ai-tools
       '@cogni/shared-langgraph-graphs':
         specifier: https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz
-        version: '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(5e3dqirdiazcj26fwwxulmp3dq)'
+        version: '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(5fnwcxwsrgz4rgzajboqvbdspi)'
       '@langchain/core':
         specifier: 1.2.14
         version: 1.2.14(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-trace-otlp-proto@0.208.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.2.0(@opentelemetry/api@1.9.1))(openai@7.65.0(undici@7.27.2)(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(zod@3.25.76))(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))
@@ -929,14 +932,14 @@ importers:
         specifier: workspace:*
         version: link:../ai-tools
       '@cogni/knowledge-store':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
-        version: '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
+        version: '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz'
       '@cogni/node-core':
         specifier: workspace:*
         version: link:../node-core
       '@cogni/work-items':
-        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
-        version: '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz'
+        specifier: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
+        version: '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz'
       '@ts-rest/core':
         specifier: ^3.52.1
         version: 3.52.1(@types/node@22.19.19)(zod@4.4.3)
@@ -1365,22 +1368,22 @@ packages:
   '@clack/prompts@0.9.1':
     resolution: {integrity: sha512-JIpyaboYZeWYlyP0H+OoPPxd6nqueG/CmN6ixBiNFsIDHREevjIf0n0Ohh5gr5C8pEDknzgvz+pIJ8dMhzWIeg==}
 
-  '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz':
-    resolution: {integrity: sha512-xkO1+gCRRMghMY94MUq7+mAfk96R5m/XFlrSUfbFWEdk+24sCvnYg6L/fZSiKpnvvdb9r/2fwk0YFBIWJsKfGw==, tarball: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz}
-    version: 0.12.0
+  '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz':
+    resolution: {integrity: sha512-iWtvcQpGiU8zgfhsg9YwhFNeUuc5ggqEJI1m0Fmkgz/YSiXUmyl6mvMiuvN0d2E1i1oVbgMSN84GipIVjAprow==, tarball: https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz}
+    version: 0.16.0
     peerDependencies:
       drizzle-orm: ^0.44.7
     peerDependenciesMeta:
       drizzle-orm:
         optional: true
 
-  '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz':
-    resolution: {integrity: sha512-Kvr1Ziv0jLm3o7sgn/hfDcPVWfjFBW7KAReWvD9K2rR0HgZPlCNGeUUhIpJ2ex+f1eYA6JHLOJjXR9yMOWpK4w==, tarball: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz}
-    version: 0.31.0
+  '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz':
+    resolution: {integrity: sha512-CVXvFiG5H4YROWBHdoEXpIYYxynnWNuQuX6CMfw5cUwzTn6dfn2wZ5lstnWiAAr4NY26ubcRWSI9vUeOiCpEGg==, tarball: https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz}
+    version: 0.41.0
     peerDependencies:
-      '@cogni-dao/knowledge-store': ^0.31.0
-      '@cogni-dao/metrics': ^0.31.0
-      '@cogni-dao/work-items': ^0.31.0
+      '@cogni-dao/knowledge-store': ^0.41.0
+      '@cogni-dao/metrics': ^0.41.0
+      '@cogni-dao/work-items': ^0.41.0
 
   '@cogni-dao/extension-kit@https://github.com/cogni-dao/node-template/releases/download/extension-kit-v0.1.0/cogni-dao-extension-kit-0.1.0.tgz':
     resolution: {integrity: sha512-VFrB9sep/CdYKOYa3XAA4VY7uDUZOuwlBymNrCw2rW5SAoPk50tiGmU/sSYDEzKN3wwc8lzNGVKepuyLATk6lg==, tarball: https://github.com/cogni-dao/node-template/releases/download/extension-kit-v0.1.0/cogni-dao-extension-kit-0.1.0.tgz}
@@ -1389,15 +1392,15 @@ packages:
       '@cogni/agent-grants': '>=0.11.0'
       '@cogni/ai-tools': '>=0.26.0'
 
-  '@cogni-dao/knowledge-base-ui@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.31.0/cogni-dao-knowledge-base-ui-0.31.0.tgz':
-    resolution: {integrity: sha512-4uEU0RjfHsO/YrtfrDR4Mfb2gM/XufPeUOa6i0AHVwplpDxEt5vRZGH4s5RhhdoADkN0TknaItSXeK/iCH6d0w==, tarball: https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.31.0/cogni-dao-knowledge-base-ui-0.31.0.tgz}
-    version: 0.31.0
+  '@cogni-dao/knowledge-base-ui@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.41.0/cogni-dao-knowledge-base-ui-0.41.0.tgz':
+    resolution: {integrity: sha512-5/aF11DiVmAA/6p7BMVy3puiqc/n4QVQtUwSmcvLRK571PcfKdULW8AUAFaiv3oyEMIfURA38MfOb5oYSgu6Wg==, tarball: https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.41.0/cogni-dao-knowledge-base-ui-0.41.0.tgz}
+    version: 0.41.0
     peerDependencies:
-      '@cogni-dao/metrics': ^0.31.0
+      '@cogni-dao/metrics': ^0.41.0
       '@cogni/agent-grants': '>=0.6.0'
       '@cogni/attribution-ledger': ^0.2.0
-      '@cogni/knowledge-store': ^0.31.0
-      '@cogni/work-items': ^0.31.0
+      '@cogni/knowledge-store': ^0.41.0
+      '@cogni/work-items': ^0.41.0
       '@dnd-kit/core': ^6.3.1
       '@dnd-kit/sortable': ^10.0.0
       '@dnd-kit/utilities': ^3.2.2
@@ -1432,9 +1435,9 @@ packages:
     peerDependencies:
       '@cogni/knowledge-store': '>=0.21.0 <1'
 
-  '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz':
-    resolution: {integrity: sha512-0vm+IRItOx9OnZ2q5a5/QLKvSON6QnKqScx1zIYqJNdEJ89UONf76dKQUMhTc//VRRGoaiUCNkP4B8L30Ep6Xg==, tarball: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz}
-    version: 0.31.0
+  '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz':
+    resolution: {integrity: sha512-fl62Q1fe3ux4EFPQEGMT5bxVevJVwvzToo6A9I10tn6lzCvLnb7x0or9xOhYvK1XQ+B53/Rv2ZdkQZq+YtA+yw==, tarball: https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz}
+    version: 0.41.0
 
   '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz':
     resolution: {integrity: sha512-etcdzAFcoq85EvlIjxxSETtz6KG71ejLEZsYuIK3jx0DX8HcHn/iV9EajGs+JLvzoQKXiyB/EvF8R4NoqsOcUw==, tarball: https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz}
@@ -1448,9 +1451,9 @@ packages:
     version: 0.1.5
     hasBin: true
 
-  '@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz':
-    resolution: {integrity: sha512-Hi4mPfSO0DRcRHNkO9nRxEJkAtxvyUjgFLTIHvToiEQMeFfx6d+U+Gnv8Lvt998Q2fPdbBxgetZvlzmTzZMRLg==, tarball: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz}
-    version: 0.31.0
+  '@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz':
+    resolution: {integrity: sha512-nCCJgxZShpgL5EmiWpLIrGDNzpgXhg098Bh3Tb5ea3ejgUBgPRA+4zIT1zXnBtfAvB2ZHvk9w8IEpkBfx7/Buw==, tarball: https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz}
+    version: 0.41.0
     peerDependencies:
       drizzle-orm: ^0.44.7
       postgres: ^3.4.5
@@ -1473,6 +1476,15 @@ packages:
     resolution: {integrity: sha512-xfHVZMFh8pIbjPFxNHyOzxsD0n35elZy80YIWbnOY7+Yv9KkSlncs3rCMSLG6v0iBkhRX/QSF9Jp4LTtwP7mIg==, tarball: https://github.com/cogni-dao/node-template/releases/download/node-declarations-v0.1.0/cogni-dao-node-declarations-0.1.0.tgz}
     version: 0.1.0
     hasBin: true
+
+  '@cogni-dao/node-mcp@https://github.com/cogni-dao/node-template/releases/download/node-mcp-v0.1.0/cogni-dao-node-mcp-0.1.0.tgz':
+    resolution: {integrity: sha512-/gIOKKv2Y9BmAwjOY9dgRS3iZeiPSb0AxflqfBHzlsSUutB2cnJgIlczOFUfOu9NRRZwMz+hjCc5WNUuqXfxig==, tarball: https://github.com/cogni-dao/node-template/releases/download/node-mcp-v0.1.0/cogni-dao-node-mcp-0.1.0.tgz}
+    version: 0.1.0
+    peerDependencies:
+      react: '>=19'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@cogni-dao/node-migrator@https://github.com/cogni-dao/node-template/releases/download/node-migrator-v0.1.0/cogni-dao-node-migrator-0.1.0.tgz':
     resolution: {integrity: sha512-jdSD6/kjIsEbzeVxsvSbL4pQVwQn4v6qpENK21rhgLsfW6yC8YZkCLtmdwaeCEa+YnNQ8tJw3oJs5Ef66VwXUg==, tarball: https://github.com/cogni-dao/node-template/releases/download/node-migrator-v0.1.0/cogni-dao-node-migrator-0.1.0.tgz}
@@ -1500,9 +1512,9 @@ packages:
     version: 0.1.1
     hasBin: true
 
-  '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz':
-    resolution: {integrity: sha512-uWZve5EsTd+eZYWXX+3VCG+NL6AUu+pncLhztY0JNtYdvGYZV751NatETDfiQN/bF80VE2npYdM2pcb2bsT5Pg==, tarball: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz}
-    version: 0.31.0
+  '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz':
+    resolution: {integrity: sha512-B/cuGe2xSbLeHhw9DdA2DKc0WMYs1pXRAsZAxWhOZW9GJtUFARr+pw/wBc9hkofzIdj4UaI/XwKkDdTMAyU5Cg==, tarball: https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz}
+    version: 0.41.0
 
   '@coinbase/cdp-sdk@1.51.0':
     resolution: {integrity: sha512-XK8+OXDER1jirYpuiOct4ij65ODQ31LsmyRrZi/J7zF4GB89qxWZ0KPfAdsqJMP7VvE4no+Q++MKkQtAJUBoyg==}
@@ -2755,6 +2767,10 @@ packages:
     resolution: {integrity: sha512-w8CVbdkDrVXFJbfBSlDfafDR6BAkpDmv1bC1UJVCoVny5tW2RKAdn9i68Xf7asYT4TnUhl/hN4zfUiKQq9II4g==}
     engines: {node: '>=16.0.0'}
 
+  '@modelcontextprotocol/core@2.6.0':
+    resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
+    engines: {node: '>=20'}
+
   '@modelcontextprotocol/sdk@1.29.0':
     resolution: {integrity: sha512-zo37mZA9hJWpULgkRpowewez1y6ML5GsXJPY8FI0tBBCd77HEvza4jDqRKOXgHNn867PVGCyTdzqpz0izu5ZjQ==}
     engines: {node: '>=18'}
@@ -2764,6 +2780,10 @@ packages:
     peerDependenciesMeta:
       '@cfworker/json-schema':
         optional: true
+
+  '@modelcontextprotocol/server@2.6.0':
+    resolution: {integrity: sha512-pNAHpwuJ7EhB70XxG3EQOiRSe7/LMA70OaHzK38xnoUaSl/tVxTlqE2OR3fHDcwJsPyS6wNqLMlT4pvWiG7iFg==}
+    engines: {node: '>=20'}
 
   '@next/env@16.2.3':
     resolution: {integrity: sha512-ZWXyj4uNu4GCWQw9cjRxWlbD+33mcDszIo9iQxFnBX3Wmgq9ulaSJcl6VhuWx5pCWqqD+9W6Wfz7N0lM5lYPMA==}
@@ -9790,10 +9810,10 @@ snapshots:
       picocolors: 1.1.1
       sisteransi: 1.0.5
 
-  '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)':
+  '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)':
     dependencies:
       ethers: 5.8.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)
-      siwe: 3.0.0(ethers@5.8.0)
+      siwe: 3.0.0(ethers@5.8.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))
       zod: 4.4.3
     optionalDependencies:
       drizzle-orm: 0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9)
@@ -9801,22 +9821,22 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz)':
+  '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz)':
     dependencies:
-      '@cogni-dao/knowledge-store': https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz
-      '@cogni-dao/metrics': https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
-      '@cogni-dao/work-items': https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz
+      '@cogni-dao/knowledge-store': https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz
+      '@cogni-dao/metrics': https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
+      '@cogni-dao/work-items': https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz
       '@types/json-schema': 7.0.15
       zod: 4.4.3
 
-  '@cogni-dao/extension-kit@https://github.com/cogni-dao/node-template/releases/download/extension-kit-v0.1.0/cogni-dao-extension-kit-0.1.0.tgz(@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10))(@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz))':
+  '@cogni-dao/extension-kit@https://github.com/cogni-dao/node-template/releases/download/extension-kit-v0.1.0/cogni-dao-extension-kit-0.1.0.tgz(@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10))(@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz))':
     dependencies:
-      '@cogni/agent-grants': '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
-      '@cogni/ai-tools': '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz)'
+      '@cogni/agent-grants': '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
+      '@cogni/ai-tools': '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz)'
 
-  '@cogni-dao/knowledge-base-ui@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.31.0/cogni-dao-knowledge-base-ui-0.31.0.tgz(vuqlr7vc2ttfv5oinm5hrydif4)':
+  '@cogni-dao/knowledge-base-ui@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-ui-v0.41.0/cogni-dao-knowledge-base-ui-0.41.0.tgz(4bslg3r6ipi7wg6of4t3hupkby)':
     dependencies:
-      '@cogni/work-items': '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz'
+      '@cogni/work-items': '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz'
       '@dnd-kit/core': 6.3.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
       '@dnd-kit/utilities': 3.2.2(react@19.0.0)
@@ -9830,16 +9850,16 @@ snapshots:
       react-force-graph-3d: 1.29.1(react@19.0.0)
       tailwind-merge: 3.6.0
     optionalDependencies:
-      '@cogni-dao/metrics': https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
-      '@cogni/agent-grants': '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
+      '@cogni-dao/metrics': https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)
+      '@cogni/agent-grants': '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
       '@cogni/attribution-ledger': link:packages/attribution-ledger
-      '@cogni/knowledge-store': '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz'
+      '@cogni/knowledge-store': '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz'
       recharts: 2.15.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       viem: 2.39.3(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.4.3)
 
-  '@cogni-dao/knowledge-base@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-v0.7.0/cogni-dao-knowledge-base-0.7.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@opentelemetry/api@1.9.1)(postgres@3.4.9)':
+  '@cogni-dao/knowledge-base@https://github.com/cogni-dao/node-template/releases/download/knowledge-base-v0.7.0/cogni-dao-knowledge-base-0.7.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@opentelemetry/api@1.9.1)(postgres@3.4.9)':
     dependencies:
-      '@cogni/knowledge-store': '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz'
+      '@cogni/knowledge-store': '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz'
       drizzle-orm: 0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9)
     transitivePeerDependencies:
       - '@aws-sdk/client-rds-data'
@@ -9872,15 +9892,15 @@ snapshots:
       - sql.js
       - sqlite3
 
-  '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz':
+  '@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz':
     dependencies:
       postgres: 3.4.9
       zod: 4.4.3
 
-  '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(5e3dqirdiazcj26fwwxulmp3dq)':
+  '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(5fnwcxwsrgz4rgzajboqvbdspi)':
     dependencies:
-      '@cogni/agent-grants': '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
-      '@cogni/ai-tools': '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz)'
+      '@cogni/agent-grants': '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
+      '@cogni/ai-tools': '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz)'
       '@langchain/anthropic': 1.5.12(@langchain/core@1.2.14(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-trace-otlp-proto@0.208.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.2.0(@opentelemetry/api@1.9.1))(openai@7.65.0(undici@7.27.2)(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(zod@3.25.76))(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)))
       '@langchain/core': 1.2.14(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-trace-otlp-proto@0.208.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.2.0(@opentelemetry/api@1.9.1))(openai@7.65.0(undici@7.27.2)(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(zod@3.25.76))(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))
       '@langchain/langgraph': 1.4.10(@langchain/core@1.2.14(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-trace-otlp-proto@0.208.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.2.0(@opentelemetry/api@1.9.1))(openai@7.65.0(undici@7.27.2)(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(zod@3.25.76))(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)))(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(zod@3.25.76)
@@ -9910,10 +9930,10 @@ snapshots:
       - vue
       - ws
 
-  '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(l5m6cztmaftokgsdk3i6wptw5e)':
+  '@cogni-dao/langgraph-graphs@https://github.com/cogni-dao/node-template/releases/download/langgraph-graphs-v0.14.0/cogni-dao-langgraph-graphs-0.14.0.tgz(ltjf3g355di5dbt5vrrae5azv4)':
     dependencies:
-      '@cogni/agent-grants': '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.12.0/cogni-dao-agent-grants-0.12.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
-      '@cogni/ai-tools': '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.31.0/cogni-dao-ai-tools-0.31.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.31.0/cogni-dao-knowledge-store-0.31.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz)'
+      '@cogni/agent-grants': '@cogni-dao/agent-grants@https://github.com/cogni-dao/node-template/releases/download/agent-grants-v0.16.0/cogni-dao-agent-grants-0.16.0.tgz(bufferutil@4.1.0)(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(utf-8-validate@5.0.10)'
+      '@cogni/ai-tools': '@cogni-dao/ai-tools@https://github.com/cogni-dao/node-template/releases/download/ai-tools-v0.41.0/cogni-dao-ai-tools-0.41.0.tgz(@cogni-dao/knowledge-store@https://github.com/cogni-dao/node-template/releases/download/knowledge-store-v0.41.0/cogni-dao-knowledge-store-0.41.0.tgz)(@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9))(@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz)'
       '@langchain/anthropic': 1.5.12(@langchain/core@1.2.14(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-trace-otlp-proto@0.208.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.2.0(@opentelemetry/api@1.9.1))(openai@7.65.0(undici@7.27.2)(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(zod@4.4.3))(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)))
       '@langchain/core': 1.2.14(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-trace-otlp-proto@0.208.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.2.0(@opentelemetry/api@1.9.1))(openai@7.65.0(undici@7.27.2)(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(zod@4.4.3))(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))
       '@langchain/langgraph': 1.4.10(@langchain/core@1.2.14(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-trace-otlp-proto@0.208.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.2.0(@opentelemetry/api@1.9.1))(openai@7.65.0(undici@7.27.2)(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(zod@4.4.3))(ws@8.21.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)))(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(zod@3.25.76)
@@ -9949,7 +9969,7 @@ snapshots:
       postgres: 3.4.9
       yaml: 2.9.0
 
-  '@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.31.0/cogni-dao-metrics-0.31.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)':
+  '@cogni-dao/metrics@https://github.com/cogni-dao/node-template/releases/download/metrics-v0.41.0/cogni-dao-metrics-0.41.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)':
     dependencies:
       zod: 4.4.3
     optionalDependencies:
@@ -9964,6 +9984,13 @@ snapshots:
     dependencies:
       yaml: 2.9.0
       zod: 3.25.76
+
+  '@cogni-dao/node-mcp@https://github.com/cogni-dao/node-template/releases/download/node-mcp-v0.1.0/cogni-dao-node-mcp-0.1.0.tgz(react@19.0.0)':
+    dependencies:
+      '@modelcontextprotocol/server': 2.6.0
+      zod: 4.4.3
+    optionalDependencies:
+      react: 19.0.0
 
   '@cogni-dao/node-migrator@https://github.com/cogni-dao/node-template/releases/download/node-migrator-v0.1.0/cogni-dao-node-migrator-0.1.0.tgz(drizzle-orm@0.44.7(@opentelemetry/api@1.9.1)(postgres@3.4.9))(postgres@3.4.9)':
     dependencies:
@@ -9980,7 +10007,7 @@ snapshots:
 
   '@cogni-dao/ui-theme@https://github.com/cogni-dao/node-template/releases/download/ui-theme-v0.1.1/cogni-dao-ui-theme-0.1.1.tgz': {}
 
-  '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.31.0/cogni-dao-work-items-0.31.0.tgz':
+  '@cogni-dao/work-items@https://github.com/cogni-dao/node-template/releases/download/work-items-v0.41.0/cogni-dao-work-items-0.41.0.tgz':
     dependencies:
       type-fest: 5.7.0
       yaml: 2.9.0
@@ -11394,6 +11421,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@modelcontextprotocol/core@2.6.0':
+    dependencies:
+      zod: 4.4.3
+
   '@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)':
     dependencies:
       '@hono/node-server': 1.19.14(hono@4.12.23)
@@ -11417,6 +11448,12 @@ snapshots:
       '@cfworker/json-schema': 4.1.1
     transitivePeerDependencies:
       - supports-color
+
+  '@modelcontextprotocol/server@2.6.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.6.0
+      '@opentelemetry/api': 1.9.1
+      zod: 4.4.3
 
   '@next/env@16.2.3': {}
 
@@ -18535,7 +18572,7 @@ snapshots:
 
   sisteransi@1.0.5: {}
 
-  siwe@3.0.0(ethers@5.8.0):
+  siwe@3.0.0(ethers@5.8.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)):
     dependencies:
       '@spruceid/siwe-parser': 3.0.0
       '@stablelib/random': 1.0.2

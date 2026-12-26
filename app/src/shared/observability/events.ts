@@ -11,9 +11,12 @@
  */
 
 import { EVENT_NAMES as NODE_SHARED_EVENT_NAMES } from "@cogni/node-shared";
+import { NODE_MCP_EVENTS } from "@cogni-dao/node-mcp";
 
 export const EVENT_NAMES = {
   ...NODE_SHARED_EVENT_NAMES,
+  // MCP endpoint: mcp.request per HTTP request, mcp.tool_call per tool call.
+  ...NODE_MCP_EVENTS,
   DB_POOL_CONFIGURED: "adapter.db_pool.configured",
   // Auth perimeter (proxy): request rejected before reaching any route handler,
   // so the request-scoped logger never sees it — emitted directly from the proxy.
