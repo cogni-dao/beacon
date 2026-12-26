@@ -11,9 +11,12 @@
  */
 
 import { EVENT_NAMES as NODE_SHARED_EVENT_NAMES } from "@cogni/node-shared";
+import { NODE_MCP_EVENTS } from "@cogni-dao/node-mcp";
 
 export const EVENT_NAMES = {
   ...NODE_SHARED_EVENT_NAMES,
+  // MCP endpoint: mcp.request per HTTP request, mcp.tool_call per tool call.
+  ...NODE_MCP_EVENTS,
   DB_POOL_CONFIGURED: "adapter.db_pool.configured",
   // Auth perimeter (proxy): request rejected before reaching any route handler,
   // so the request-scoped logger never sees it — emitted directly from the proxy.
@@ -32,6 +35,7 @@ export const EVENT_NAMES = {
   // Row history reads (task.0052): one terminal event per read, counts only.
   WORK_ITEMS_HISTORY_READ: "work.items.history_read",
   KNOWLEDGE_HISTORY_READ: "knowledge.history_read",
+  KNOWLEDGE_GET_LINKS_DEGRADED: "knowledge.get_links_degraded",
   // Bounded work reads (task.0056): one terminal event per /work/summaries or /work/board request.
   WORK_ITEMS_LIST_COMPLETE: "work.items.list_complete",
   // The EDO expectations read behind a work item's Metrics card (story.0033): one terminal event per request.

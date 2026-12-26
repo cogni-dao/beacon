@@ -42,6 +42,11 @@ import {
 	workItemsPatchOperation,
 	workItemsReleaseOperation,
 } from "@cogni/node-contracts";
+import {
+	CORE_MCP_READ_TOOL_NAMES,
+	MCP_WRITE_TOOL_AUTHORITY,
+	WEBMCP_TOOL_NAMES,
+} from "@cogni-dao/node-mcp";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { resolveAgentAuthority } from "@/bootstrap/agent-authority";
@@ -151,6 +156,8 @@ export async function GET(request: Request) {
 			workItemHeartbeat: `${origin}/api/v1/work/items/{id}/heartbeat`,
 			workItemCoordination: `${origin}/api/v1/work/items/{id}/coordination`,
 			workItemArtifacts: `${origin}/api/v1/work/items/{id}/artifacts`,
+			// Stateless Streamable HTTP MCP (@cogni-dao/node-mcp); the same bearer key or session.
+			mcp: `${origin}/api/v1/mcp`,
 		},
 		permissions,
 		permissionsHow:
@@ -265,6 +272,19 @@ export async function GET(request: Request) {
 				auth: { type: "bearer" },
 				inputSchema: z.toJSONSchema(workItemsCoordinationOperation.input),
 				outputSchema: z.toJSONSchema(workItemsCoordinationOperation.output),
+			},
+		},
+		mcp: {
+			endpoint: `${origin}/api/v1/mcp`,
+			transport: "streamable-http",
+			stateless: true,
+			auth: { type: "bearer" },
+			readTools: CORE_MCP_READ_TOOL_NAMES,
+			// Each write tool runs authorizeRoute on the capability named here; ask for its scope with requestPermission.
+			writeTools: MCP_WRITE_TOOL_AUTHORITY,
+			browser: {
+				api: "document.modelContext ?? navigator.modelContext",
+				tools: WEBMCP_TOOL_NAMES,
 			},
 		},
 		cognition: {

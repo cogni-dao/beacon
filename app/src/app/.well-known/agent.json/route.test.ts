@@ -119,5 +119,13 @@ describe("GET /.well-known/agent.json", () => {
     expect(body.actions.heartbeatWorkItem.method).toBe("POST");
     expect(body.actions.releaseWorkItem.method).toBe("DELETE");
     expect(body.actions.getWorkItemCoordination.method).toBe("GET");
+    expect(body.endpoints.mcp).toBe("https://node.example/api/v1/mcp");
+    expect(body.mcp).toMatchObject({
+      endpoint: "https://node.example/api/v1/mcp",
+      transport: "streamable-http",
+      stateless: true,
+    });
+    expect(body.mcp.readTools).toHaveLength(10);
+    expect(Object.keys(body.mcp.writeTools)).toHaveLength(4);
   });
 });

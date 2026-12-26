@@ -351,6 +351,13 @@
       "when": 1797231727860,
       "tag": "0049_sweet_surge",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798267844996,
+      "tag": "0050_left_maggott",
+      "breakpoints": true
     }
   ]
 }
