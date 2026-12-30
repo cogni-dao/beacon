@@ -35,6 +35,9 @@ export const EVENT_NAMES = {
   // Row history reads (task.0052): one terminal event per read, counts only.
   WORK_ITEMS_HISTORY_READ: "work.items.history_read",
   KNOWLEDGE_HISTORY_READ: "knowledge.history_read",
+  KNOWLEDGE_CONTRIBUTIONS_DIFF_PARITY: "knowledge.contributions.diff_parity",
+  KNOWLEDGE_CONTRIBUTIONS_DIFF_PARITY_FAILED:
+    "knowledge.contributions.diff_parity_failed",
   KNOWLEDGE_GET_LINKS_DEGRADED: "knowledge.get_links_degraded",
   // Bounded work reads (task.0056): one terminal event per /work/summaries or /work/board request.
   WORK_ITEMS_LIST_COMPLETE: "work.items.list_complete",

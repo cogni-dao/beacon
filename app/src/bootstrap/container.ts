@@ -67,7 +67,7 @@ import {
   type EdoResolverPort,
   type KnowledgeStorePort,
   type NodeAdminAuthority,
-  shapeGate,
+  V0_CONTRIBUTION_EDIT_GATES,
 } from "@cogni/knowledge-store";
 import {
   buildDoltgresClient,
@@ -1069,7 +1069,8 @@ function createContainer(): Container {
       // `source_ref='contribution:<id>:<seq>'`), so the provenance gate is
       // reserved for internal `core__knowledge_write` where the caller
       // controls those fields. See https://github.com/cogni-dao/cogni/blob/2321821e61dd12aa0cf75d235bd668ff65739109/work/projects/proj.knowledge-syntropy.md.
-      gates: [shapeGate],
+      gates: V0_CONTRIBUTION_EDIT_GATES,
+      enforceTocParity: true,
       nodeAdmin,
       ...(pushMainOnMerge ? { pushMainOnMerge } : {}),
     });
