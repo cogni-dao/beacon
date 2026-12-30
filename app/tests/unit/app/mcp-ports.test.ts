@@ -63,6 +63,7 @@ vi.mock("@/bootstrap/container", () => ({
 		clock: { now: () => Date.now() },
 		knowledgeStorePort: {
 			searchKnowledge: async () => state.searchRows,
+			listDomains: async () => ["build-core"],
 		},
 		workItemArtifacts: undefined,
 	}),
@@ -70,6 +71,9 @@ vi.mock("@/bootstrap/container", () => ({
 
 vi.mock("@/app/api/v1/agent/me/route", () => ({
 	GET: async () => NextResponse.json({ userId: "u1" }),
+}));
+vi.mock("@/app/api/v1/citations/[id]/route", () => ({
+	GET: async () => NextResponse.json({ items: [], nextCursor: null }),
 }));
 vi.mock("@/app/api/v1/cognition/route", () => ({
 	GET: async (req: Request) => {
@@ -105,8 +109,17 @@ vi.mock("@/app/api/v1/knowledge/[id]/route", () => ({
 vi.mock("@/app/api/v1/knowledge/index/route", () => ({
 	GET: async () => NextResponse.json({ items: [], domains: [], total: 0 }),
 }));
+vi.mock("@/app/api/v1/knowledge/contributions/route", () => ({
+	GET: async () => NextResponse.json({ items: [] }),
+}));
 vi.mock("@/app/api/v1/knowledge/contributions/_handlers", () => ({
 	handleCreate: async () => NextResponse.json({ ok: true }, { status: 201 }),
+	handleGetById: async () => NextResponse.json({ id: "c1", status: "open" }),
+	handleAppendCommit: async () => NextResponse.json({ ok: true }),
+	handleListCommits: async () => NextResponse.json({ items: [] }),
+	handleDiff: async () => NextResponse.json({ files: [] }),
+	handleMerge: async () => NextResponse.json({ ok: true }),
+	handleClose: async () => NextResponse.json({ ok: true }),
 }));
 vi.mock("@/app/api/v1/metrics/goals/route", () => ({
 	GET: async () => NextResponse.json({ goals: [] }),

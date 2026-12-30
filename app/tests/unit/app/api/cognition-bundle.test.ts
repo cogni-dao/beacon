@@ -11,7 +11,10 @@
  * @public
  */
 
-import { GOALS_BOOTSTRAP_INSTRUCTION, resolveGoals } from "@cogni/knowledge-store";
+import {
+	GOALS_BOOTSTRAP_INSTRUCTION,
+	resolveGoals,
+} from "@cogni/knowledge-store";
 import { describe, expect, it } from "vitest";
 import {
 	renderBundleMarkdown,
@@ -56,12 +59,12 @@ describe("renderBundleMarkdown", () => {
 		expect(heading).toBe("# operator — Cogni Session Cognition");
 		expect(blank).toBe("");
 		expect(subtitle).toBe(
-			"> Coordinate code, deploys, and validation for Cogni nodes. · 1 skills · 1 domains · loaded 2026-06-16 19:31"
+			"> Coordinate code, deploys, and validation for Cogni nodes. · 1 skill · 1 domains · loaded 2026-06-16 19:31",
 		);
 		expect(spacer).toBe(">");
 		expect(delivered).toContain("node `4ff8eac1-4eba-4ed0-931b-b1fe4f64713d`");
 		expect(delivered).toContain(
-			"build `f52036b33ffecdf5244662e673a0d6d174c50150`"
+			"build `f52036b33ffecdf5244662e673a0d6d174c50150`",
 		);
 		expect(heading).not.toContain("f52036b3");
 	});
@@ -69,11 +72,11 @@ describe("renderBundleMarkdown", () => {
 	it("surfaces the derived candidate (flight + validate) URL for the node", () => {
 		// operator is the primary test apex...
 		expect(renderBundleMarkdown(baseInput)).toContain(
-			"https://test.cognidao.org"
+			"https://test.cognidao.org",
 		);
 		// ...every other node is a slugged test host.
 		expect(renderBundleMarkdown({ ...baseInput, name: "poly" })).toContain(
-			"https://poly-test.cognidao.org"
+			"https://poly-test.cognidao.org",
 		);
 	});
 
@@ -98,7 +101,9 @@ describe("renderBundleMarkdown", () => {
 		expect(markdown).toContain(
 			'{"reason":"<why, at most 25 words>","cites":[{"id":"<atom>"}],"set":{...}}',
 		);
-		expect(markdown).not.toContain('{"reason":"PR merged","set":{"status":"done"}}');
+		expect(markdown).not.toContain(
+			'{"reason":"PR merged","set":{"status":"done"}}',
+		);
 	});
 
 	it("serves the old work-queue rules through the one invariant list (task.0223)", () => {
@@ -115,11 +120,17 @@ describe("renderBundleMarkdown", () => {
 		}
 		expect(markdown).toContain("there is no central ledger to fall back to");
 		expect(markdown).toContain("the server allocates the id, never send one");
-		expect(markdown).toContain("needs_implementation_review|needs_validation|needs_merge|needs_closeout|done|blocked(legacy)");
+		expect(markdown).toContain(
+			"needs_implementation_review|needs_validation|needs_merge|needs_closeout|done|blocked(legacy)",
+		);
 		expect(markdown).toContain("There is no `in_progress`");
 		expect(markdown).toContain("409 `gate_unmet`");
-		expect(markdown).toContain("`done` comes from the closeout artifact, never from the merge");
-		expect(markdown).toContain('`{op:"cite", citingId, citedId, citationType}`');
+		expect(markdown).toContain(
+			"`done` comes from the closeout artifact, never from the merge",
+		);
+		expect(markdown).toContain(
+			'`{op:"cite", citingId, citedId, citationType}`',
+		);
 		// Carried lines are relative paths: no invariant bakes in an origin.
 		for (const line of SESSION_BOOTSTRAP_INVARIANTS) {
 			expect(line).not.toMatch(/https?:\/\//);
@@ -166,7 +177,7 @@ describe("renderBundleMarkdown", () => {
 		expect(markdown).not.toContain("for the full context");
 		// Map comes before the constitution.
 		expect(markdown.indexOf("## Orientation — recall this first")).toBeLessThan(
-			markdown.indexOf("## Tooling invariants")
+			markdown.indexOf("## Tooling invariants"),
 		);
 	});
 
@@ -216,7 +227,7 @@ describe("renderBundleMarkdown", () => {
 
 	it("keeps the CICD-sequence invariant free of the watch mechanics it delegates", () => {
 		const cicd = SESSION_BOOTSTRAP_INVARIANTS.find((line) =>
-			line.startsWith("Ship via PR")
+			line.startsWith("Ship via PR"),
 		);
 		// The step order lives in the invariant; the *how to watch* lives in the
 		// <watch-gate> block. The invariant points at it, never duplicates the cmd.
@@ -246,7 +257,7 @@ describe("resolveOrientation", () => {
 		const result = await resolveOrientation(
 			port({ "operator-agent-orientation": "the map" }),
 			"operator-agent-orientation",
-			null
+			null,
 		);
 		expect(result).toEqual({
 			id: "operator-agent-orientation",
@@ -258,7 +269,7 @@ describe("resolveOrientation", () => {
 		const result = await resolveOrientation(
 			port({ "legacy-agent-orientation": "older map" }),
 			"operator-agent-orientation",
-			"legacy-agent-orientation"
+			"legacy-agent-orientation",
 		);
 		expect(result?.id).toBe("legacy-agent-orientation");
 	});
@@ -267,14 +278,14 @@ describe("resolveOrientation", () => {
 		const seeded = await resolveOrientation(
 			port({ "cogni-agent-orientation": "starter" }),
 			"operator-agent-orientation",
-			null
+			null,
 		);
 		expect(seeded?.id).toBe("cogni-agent-orientation");
 
 		const empty = await resolveOrientation(
 			port({}),
 			"operator-agent-orientation",
-			null
+			null,
 		);
 		expect(empty).toBeNull();
 	});
@@ -282,7 +293,12 @@ describe("resolveOrientation", () => {
 
 describe("Goals section — approved goals right after the orientation (story.5101)", () => {
 	const port = (
-		goals: { id: string; title: string; content: string; evaluateAt: Date | null }[],
+		goals: {
+			id: string;
+			title: string;
+			content: string;
+			evaluateAt: Date | null;
+		}[],
 	) => ({ listActiveGoals: async () => goals });
 
 	it("zero goals renders `no approved goals` plus the bootstrap instruction", async () => {

@@ -17,96 +17,96 @@
  */
 
 import {
-  ContributionCitationDiffEntrySchema,
-  ContributionCommitRecordSchema,
-  ContributionDiffEntrySchema,
-  ContributionRecordSchema,
-  KnowledgeContributionEditSchema,
+	ContributionCitationDiffEntrySchema,
+	ContributionCommitRecordSchema,
+	ContributionDiffEntrySchema,
+	ContributionRecordSchema,
+	KnowledgeContributionEditSchema,
 } from "@cogni/knowledge-store/contribution-schemas";
 import { z } from "zod";
 
 export const ContributionsCreateRequestSchema = z.object({
-  message: z.string().min(1).max(512),
-  edits: z.array(KnowledgeContributionEditSchema).min(1).max(50).optional(),
-  idempotencyKey: z.string().min(8).max(64).optional(),
+	message: z.string().min(1).max(512),
+	edits: z.array(KnowledgeContributionEditSchema).min(1).max(50),
+	idempotencyKey: z.string().min(8).max(64).optional(),
 });
 export type ContributionsCreateRequest = z.infer<
-  typeof ContributionsCreateRequestSchema
+	typeof ContributionsCreateRequestSchema
 >;
 
 export const ContributionAppendCommitRequestSchema = z.object({
-  message: z.string().min(1).max(512),
-  edits: z.array(KnowledgeContributionEditSchema).min(1).max(50),
+	message: z.string().min(1).max(512),
+	edits: z.array(KnowledgeContributionEditSchema).min(1).max(50),
 });
 export type ContributionAppendCommitRequest = z.infer<
-  typeof ContributionAppendCommitRequestSchema
+	typeof ContributionAppendCommitRequestSchema
 >;
 
 export const ContributionsListQuerySchema = z.object({
-  state: z.enum(["open", "merged", "closed", "all"]).optional().default("open"),
-  principalId: z.string().optional(),
-  limit: z.number().int().min(1).max(100).optional().default(20),
+	state: z.enum(["open", "merged", "closed", "all"]).optional().default("open"),
+	principalId: z.string().optional(),
+	limit: z.number().int().min(1).max(100).optional().default(20),
 });
 export type ContributionsListQuery = z.infer<
-  typeof ContributionsListQuerySchema
+	typeof ContributionsListQuerySchema
 >;
 
 export const ContributionMergeRequestSchema = z.object({
-  confidencePct: z.number().int().min(30).max(95).optional(),
+	confidencePct: z.number().int().min(30).max(95).optional(),
 });
 export type ContributionMergeRequest = z.infer<
-  typeof ContributionMergeRequestSchema
+	typeof ContributionMergeRequestSchema
 >;
 
 export const ContributionCloseRequestSchema = z.object({
-  reason: z.string().min(1).max(512),
+	reason: z.string().min(1).max(512),
 });
 export type ContributionCloseRequest = z.infer<
-  typeof ContributionCloseRequestSchema
+	typeof ContributionCloseRequestSchema
 >;
 
 export type ContributionRecord = z.infer<typeof ContributionRecordSchema>;
 
 export type ContributionCommitRecord = z.infer<
-  typeof ContributionCommitRecordSchema
+	typeof ContributionCommitRecordSchema
 >;
 
 export type ContributionDiffEntry = z.infer<typeof ContributionDiffEntrySchema>;
 
 export type ContributionCitationDiffEntry = z.infer<
-  typeof ContributionCitationDiffEntrySchema
+	typeof ContributionCitationDiffEntrySchema
 >;
 
 export const ContributionsListResponseSchema = z.object({
-  contributions: z.array(ContributionRecordSchema),
+	contributions: z.array(ContributionRecordSchema),
 });
 export type ContributionsListResponse = z.infer<
-  typeof ContributionsListResponseSchema
+	typeof ContributionsListResponseSchema
 >;
 
 export const ContributionDiffResponseSchema = z.object({
-  contributionId: z.string(),
-  branch: z.string(),
-  entries: z.array(ContributionDiffEntrySchema),
-  /** Every citation edge the contribution adds, removes or re-contexts. */
-  citations: z.array(ContributionCitationDiffEntrySchema),
+	contributionId: z.string(),
+	branch: z.string(),
+	entries: z.array(ContributionDiffEntrySchema),
+	/** Every citation edge the contribution adds, removes or re-contexts. */
+	citations: z.array(ContributionCitationDiffEntrySchema),
 });
 export type ContributionDiffResponse = z.infer<
-  typeof ContributionDiffResponseSchema
+	typeof ContributionDiffResponseSchema
 >;
 
 export const ContributionCommitsResponseSchema = z.object({
-  contributionId: z.string(),
-  commits: z.array(ContributionCommitRecordSchema),
+	contributionId: z.string(),
+	commits: z.array(ContributionCommitRecordSchema),
 });
 export type ContributionCommitsResponse = z.infer<
-  typeof ContributionCommitsResponseSchema
+	typeof ContributionCommitsResponseSchema
 >;
 
 export const ContributionMergeResponseSchema = z.object({
-  contributionId: z.string(),
-  commitHash: z.string(),
+	contributionId: z.string(),
+	commitHash: z.string(),
 });
 export type ContributionMergeResponse = z.infer<
-  typeof ContributionMergeResponseSchema
+	typeof ContributionMergeResponseSchema
 >;

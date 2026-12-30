@@ -16,37 +16,37 @@
  * @internal
  */
 
-import { calculatorShape } from "@cogni-dao/metrics";
 import {
-  displayFits,
-  KpiBindingsSchema,
-  StoredMetricSpecSchema,
-} from "@cogni-dao/metrics/contracts";
-import {
-  CitationTargetNotFoundError,
-  CitationTypeMismatchError,
-  ConfidencePolicyError,
-  ContributionConflictError,
-  ContributionForbiddenError,
-  ContributionNotFoundError,
-  ContributionQuotaError,
-  ContributionStateError,
-  DomainNotRegisteredError,
-  EmptyKnowledgePatchError,
-  HypothesisMissingEvaluateAtError,
-  KnowledgeGateError,
-  NodeAdminRequiredError,
-  type PrincipalAuthSource,
-  sessionUserToPrincipal,
+	CitationTargetNotFoundError,
+	CitationTypeMismatchError,
+	ConfidencePolicyError,
+	ContributionConflictError,
+	ContributionForbiddenError,
+	ContributionNotFoundError,
+	ContributionQuotaError,
+	ContributionStateError,
+	DomainNotRegisteredError,
+	EmptyKnowledgePatchError,
+	HypothesisMissingEvaluateAtError,
+	KnowledgeGateError,
+	NodeAdminRequiredError,
+	type PrincipalAuthSource,
+	sessionUserToPrincipal,
 } from "@cogni/knowledge-store";
 import {
-  ContributionAppendCommitRequestSchema,
-  ContributionCloseRequestSchema,
-  ContributionMergeRequestSchema,
-  ContributionsCreateRequestSchema,
-  ContributionsListQuerySchema,
+	ContributionAppendCommitRequestSchema,
+	ContributionCloseRequestSchema,
+	ContributionMergeRequestSchema,
+	ContributionsCreateRequestSchema,
+	ContributionsListQuerySchema,
 } from "@cogni/node-contracts";
 import type { SessionUser } from "@cogni/node-shared";
+import { calculatorShape } from "@cogni-dao/metrics";
+import {
+	displayFits,
+	KpiBindingsSchema,
+	StoredMetricSpecSchema,
+} from "@cogni-dao/metrics/contracts";
 import { NextResponse } from "next/server";
 
 import { resolveRequestVia } from "@/app/_lib/auth/request-identity";
@@ -58,26 +58,26 @@ import { sessionMutationOrigin } from "@/bootstrap/http/request-origin";
  * deployment Origin; bearer API callers authenticate via hashed credentials.
  */
 export function guardSessionMutationOrigin(
-  request: Request
+	request: Request,
 ): NextResponse | null {
-  if (resolveRequestVia(request) === "bearer") return null;
-  const origin = sessionMutationOrigin(request);
-  if (origin === "allow") return null;
-  return NextResponse.json(
-    { error: origin === "unavailable" ? "authz_unavailable" : "forbidden" },
-    {
-      status: origin === "unavailable" ? 503 : 403,
-      headers: { "cache-control": "no-store" },
-    }
-  );
+	if (resolveRequestVia(request) === "bearer") return null;
+	const origin = sessionMutationOrigin(request);
+	if (origin === "allow") return null;
+	return NextResponse.json(
+		{ error: origin === "unavailable" ? "authz_unavailable" : "forbidden" },
+		{
+			status: origin === "unavailable" ? 503 : 403,
+			headers: { "cache-control": "no-store" },
+		},
+	);
 }
 
 function service() {
-  const svc = getContainer().knowledgeContributionService;
-  if (!svc) {
-    return null;
-  }
-  return svc;
+	const svc = getContainer().knowledgeContributionService;
+	if (!svc) {
+		return null;
+	}
+	return svc;
 }
 
 /**
@@ -87,479 +87,479 @@ function service() {
  * KNOWLEDGE_LOOP_CLOSED_VIA_SIGNED_IN_USER gate.
  */
 function authSource(request: Request): PrincipalAuthSource {
-  return resolveRequestVia(request);
+	return resolveRequestVia(request);
 }
 
 function mapError(e: unknown): NextResponse {
-  if (e instanceof ContributionForbiddenError)
-    return NextResponse.json({ error: e.message }, { status: 403 });
-  if (e instanceof ContributionNotFoundError)
-    return NextResponse.json({ error: e.message }, { status: 404 });
-  if (e instanceof ContributionStateError)
-    return NextResponse.json({ error: e.message }, { status: 409 });
-  if (e instanceof ContributionConflictError)
-    return NextResponse.json({ error: e.message }, { status: 409 });
-  if (e instanceof ContributionQuotaError)
-    return NextResponse.json({ error: e.message }, { status: 429 });
-  if (e instanceof DomainNotRegisteredError)
-    return NextResponse.json({ error: e.message }, { status: 400 });
-  if (e instanceof EmptyKnowledgePatchError)
-    return NextResponse.json({ error: e.message }, { status: 400 });
-  if (e instanceof ConfidencePolicyError)
-    return NextResponse.json({ error: e.message }, { status: 400 });
-  // GOAL_CHANGE_IS_NODE_ADMIN — refused before any side effect.
-  if (e instanceof NodeAdminRequiredError)
-    return NextResponse.json(
-      { error: e.message, errorCode: e.errorCode, action: e.action },
-      { status: e.status }
-    );
-  // HYPOTHESIS_HAS_EVALUATE_AT — a hypothesis or goal write without evaluateAt.
-  if (e instanceof HypothesisMissingEvaluateAtError)
-    return NextResponse.json({ error: e.message }, { status: 400 });
-  // A cite/EDO edit whose target resolves on neither the branch nor main, or
-  // whose edge type doesn't match the cited entry_type, is a client error â
-  // never a 500 (bug.5024). The cross-plane (main âª branch) resolution lives in
-  // the adapter; these map the genuinely-absent / mistyped cases to typed 4xx.
-  if (e instanceof CitationTargetNotFoundError)
-    return NextResponse.json(
-      { error: e.message, code: "cited_not_found" },
-      { status: 404 }
-    );
-  if (e instanceof CitationTypeMismatchError)
-    return NextResponse.json(
-      { error: e.message, code: "edge_type_mismatch" },
-      { status: 400 }
-    );
-  if (e instanceof KnowledgeGateError)
-    return NextResponse.json(
-      { error: "knowledge gate rejected write", issues: e.errors },
-      { status: 400 }
-    );
-  throw e;
+	if (e instanceof ContributionForbiddenError)
+		return NextResponse.json({ error: e.message }, { status: 403 });
+	if (e instanceof ContributionNotFoundError)
+		return NextResponse.json({ error: e.message }, { status: 404 });
+	if (e instanceof ContributionStateError)
+		return NextResponse.json({ error: e.message }, { status: 409 });
+	if (e instanceof ContributionConflictError)
+		return NextResponse.json({ error: e.message }, { status: 409 });
+	if (e instanceof ContributionQuotaError)
+		return NextResponse.json({ error: e.message }, { status: 429 });
+	if (e instanceof DomainNotRegisteredError)
+		return NextResponse.json({ error: e.message }, { status: 400 });
+	if (e instanceof EmptyKnowledgePatchError)
+		return NextResponse.json({ error: e.message }, { status: 400 });
+	if (e instanceof ConfidencePolicyError)
+		return NextResponse.json({ error: e.message }, { status: 400 });
+	// GOAL_CHANGE_IS_NODE_ADMIN — refused before any side effect.
+	if (e instanceof NodeAdminRequiredError)
+		return NextResponse.json(
+			{ error: e.message, errorCode: e.errorCode, action: e.action },
+			{ status: e.status },
+		);
+	// HYPOTHESIS_HAS_EVALUATE_AT — a hypothesis or goal write without evaluateAt.
+	if (e instanceof HypothesisMissingEvaluateAtError)
+		return NextResponse.json({ error: e.message }, { status: 400 });
+	// A cite/EDO edit whose target resolves on neither the branch nor main, or
+	// whose edge type doesn't match the cited entry_type, is a client error â
+	// never a 500 (bug.5024). The cross-plane (main âª branch) resolution lives in
+	// the adapter; these map the genuinely-absent / mistyped cases to typed 4xx.
+	if (e instanceof CitationTargetNotFoundError)
+		return NextResponse.json(
+			{ error: e.message, code: "cited_not_found" },
+			{ status: 404 },
+		);
+	if (e instanceof CitationTypeMismatchError)
+		return NextResponse.json(
+			{ error: e.message, code: "edge_type_mismatch" },
+			{ status: 400 },
+		);
+	if (e instanceof KnowledgeGateError)
+		return NextResponse.json(
+			{ error: "knowledge gate rejected write", issues: e.errors },
+			{ status: 400 },
+		);
+	throw e;
 }
 
 export async function handleCreate(
-  request: Request,
-  sessionUser: SessionUser | null
+	request: Request,
+	sessionUser: SessionUser | null,
 ): Promise<NextResponse> {
-  if (!sessionUser)
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const svc = service();
-  if (!svc)
-    return NextResponse.json(
-      { error: "knowledge contribution service not configured" },
-      { status: 503 }
-    );
+	if (!sessionUser)
+		return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+	const svc = service();
+	if (!svc)
+		return NextResponse.json(
+			{ error: "knowledge contribution service not configured" },
+			{ status: 503 },
+		);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
-  }
-  const parsed = ContributionsCreateRequestSchema.safeParse(body);
-  if (!parsed.success)
-    return NextResponse.json(
-      { error: "invalid input", issues: parsed.error.issues },
-      { status: 400 }
-    );
+	let body: unknown;
+	try {
+		body = await request.json();
+	} catch {
+		return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
+	}
+	const parsed = ContributionsCreateRequestSchema.safeParse(body);
+	if (!parsed.success)
+		return NextResponse.json(
+			{ error: "invalid input", issues: parsed.error.issues },
+			{ status: 400 },
+		);
 
-  for (const edit of parsed.data.edits ?? []) {
-    if (edit.op !== "insert" && edit.op !== "update") continue;
-    const entry = edit.entry;
-    if (entry.metricSpec != null) {
-      const invalid = validateMetricSpec(
-        entry.metricSpec,
-        entry.id ?? ("targetRowId" in edit ? edit.targetRowId : "metric"),
-        entry.title
-      );
-      if (invalid) return invalid;
-    }
-    if (
-      entry.kpiBindings != null &&
-      !KpiBindingsSchema.safeParse(entry.kpiBindings).success
-    )
-      return NextResponse.json(
-        { error: "invalid KPI bindings" },
-        { status: 400 }
-      );
-    if (
-      entry.entryType === "hypothesis" &&
-      Array.isArray(entry.kpiBindings) &&
-      entry.kpiBindings.length &&
-      !entry.kpiBindings.every(
-        (binding) => binding.evaluationAt && binding.baselineObservationId
-      )
-    )
-      return NextResponse.json(
-        {
-          error:
-            "hypothesis KPI bindings require a fixed evaluation and baseline observation",
-        },
-        { status: 422 }
-      );
-  }
-  const principal = sessionUserToPrincipal(sessionUser, authSource(request));
-  const createBody = {
-    message: parsed.data.message,
-    ...(parsed.data.edits ? { edits: parsed.data.edits } : {}),
-    ...(parsed.data.idempotencyKey
-      ? { idempotencyKey: parsed.data.idempotencyKey }
-      : {}),
-  };
-  try {
-    const record = await svc.create({ principal, body: createBody });
-    return NextResponse.json(record, { status: 201 });
-  } catch (e) {
-    return mapError(e);
-  }
+	for (const edit of parsed.data.edits) {
+		if (edit.op !== "insert" && edit.op !== "update") continue;
+		const entry = edit.entry;
+		if (entry.metricSpec != null) {
+			const invalid = validateMetricSpec(
+				entry.metricSpec,
+				entry.id ?? ("targetRowId" in edit ? edit.targetRowId : "metric"),
+				entry.title,
+			);
+			if (invalid) return invalid;
+		}
+		if (
+			entry.kpiBindings != null &&
+			!KpiBindingsSchema.safeParse(entry.kpiBindings).success
+		)
+			return NextResponse.json(
+				{ error: "invalid KPI bindings" },
+				{ status: 400 },
+			);
+		if (
+			entry.entryType === "hypothesis" &&
+			Array.isArray(entry.kpiBindings) &&
+			entry.kpiBindings.length &&
+			!entry.kpiBindings.every(
+				(binding) => binding.evaluationAt && binding.baselineObservationId,
+			)
+		)
+			return NextResponse.json(
+				{
+					error:
+						"hypothesis KPI bindings require a fixed evaluation and baseline observation",
+				},
+				{ status: 422 },
+			);
+	}
+	const principal = sessionUserToPrincipal(sessionUser, authSource(request));
+	const createBody = {
+		message: parsed.data.message,
+		edits: parsed.data.edits,
+		...(parsed.data.idempotencyKey
+			? { idempotencyKey: parsed.data.idempotencyKey }
+			: {}),
+	};
+	try {
+		const record = await svc.create({ principal, body: createBody });
+		return NextResponse.json(record, { status: 201 });
+	} catch (e) {
+		return mapError(e);
+	}
 }
 
 export async function handleList(
-  request: Request,
-  sessionUser: SessionUser | null
+	request: Request,
+	sessionUser: SessionUser | null,
 ): Promise<NextResponse> {
-  if (!sessionUser)
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const svc = service();
-  if (!svc)
-    return NextResponse.json(
-      { error: "knowledge contribution service not configured" },
-      { status: 503 }
-    );
+	if (!sessionUser)
+		return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+	const svc = service();
+	if (!svc)
+		return NextResponse.json(
+			{ error: "knowledge contribution service not configured" },
+			{ status: 503 },
+		);
 
-  const url = new URL(request.url);
-  const stateParam = url.searchParams.get("state");
-  const principalIdParam = url.searchParams.get("principalId");
-  const limitParam = url.searchParams.get("limit");
+	const url = new URL(request.url);
+	const stateParam = url.searchParams.get("state");
+	const principalIdParam = url.searchParams.get("principalId");
+	const limitParam = url.searchParams.get("limit");
 
-  const parsed = ContributionsListQuerySchema.safeParse({
-    state: stateParam ?? undefined,
-    principalId: principalIdParam ?? undefined,
-    limit: limitParam ? Number(limitParam) : undefined,
-  });
-  if (!parsed.success)
-    return NextResponse.json(
-      { error: "invalid query", issues: parsed.error.issues },
-      { status: 400 }
-    );
+	const parsed = ContributionsListQuerySchema.safeParse({
+		state: stateParam ?? undefined,
+		principalId: principalIdParam ?? undefined,
+		limit: limitParam ? Number(limitParam) : undefined,
+	});
+	if (!parsed.success)
+		return NextResponse.json(
+			{ error: "invalid query", issues: parsed.error.issues },
+			{ status: 400 },
+		);
 
-  const principal = sessionUserToPrincipal(sessionUser, authSource(request));
-  const query = {
-    state: parsed.data.state,
-    limit: parsed.data.limit,
-    ...(parsed.data.principalId
-      ? { principalId: parsed.data.principalId }
-      : {}),
-  };
-  const records = await svc.list({ principal, query });
-  return NextResponse.json({ contributions: records });
+	const principal = sessionUserToPrincipal(sessionUser, authSource(request));
+	const query = {
+		state: parsed.data.state,
+		limit: parsed.data.limit,
+		...(parsed.data.principalId
+			? { principalId: parsed.data.principalId }
+			: {}),
+	};
+	const records = await svc.list({ principal, query });
+	return NextResponse.json({ contributions: records });
 }
 
 export async function handleGetById(
-  contributionId: string,
-  sessionUser: SessionUser | null
+	contributionId: string,
+	sessionUser: SessionUser | null,
 ): Promise<NextResponse> {
-  if (!sessionUser)
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const svc = service();
-  if (!svc)
-    return NextResponse.json(
-      { error: "knowledge contribution service not configured" },
-      { status: 503 }
-    );
+	if (!sessionUser)
+		return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+	const svc = service();
+	if (!svc)
+		return NextResponse.json(
+			{ error: "knowledge contribution service not configured" },
+			{ status: 503 },
+		);
 
-  const record = await svc.getById(contributionId);
-  if (!record)
-    return NextResponse.json(
-      { error: `contribution not found: ${contributionId}` },
-      { status: 404 }
-    );
-  return NextResponse.json(record);
+	const record = await svc.getById(contributionId);
+	if (!record)
+		return NextResponse.json(
+			{ error: `contribution not found: ${contributionId}` },
+			{ status: 404 },
+		);
+	return NextResponse.json(record);
 }
 
 export async function handleAppendCommit(
-  request: Request,
-  contributionId: string,
-  sessionUser: SessionUser | null
+	request: Request,
+	contributionId: string,
+	sessionUser: SessionUser | null,
 ): Promise<NextResponse> {
-  if (!sessionUser)
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const svc = service();
-  if (!svc)
-    return NextResponse.json(
-      { error: "knowledge contribution service not configured" },
-      { status: 503 }
-    );
+	if (!sessionUser)
+		return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+	const svc = service();
+	if (!svc)
+		return NextResponse.json(
+			{ error: "knowledge contribution service not configured" },
+			{ status: 503 },
+		);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
-  }
-  const parsed = ContributionAppendCommitRequestSchema.safeParse(body);
-  if (!parsed.success)
-    return NextResponse.json(
-      { error: "invalid input", issues: parsed.error.issues },
-      { status: 400 }
-    );
+	let body: unknown;
+	try {
+		body = await request.json();
+	} catch {
+		return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
+	}
+	const parsed = ContributionAppendCommitRequestSchema.safeParse(body);
+	if (!parsed.success)
+		return NextResponse.json(
+			{ error: "invalid input", issues: parsed.error.issues },
+			{ status: 400 },
+		);
 
-  for (const edit of parsed.data.edits ?? []) {
-    if (edit.op !== "insert" && edit.op !== "update") continue;
-    const entry = edit.entry;
-    if (entry.metricSpec != null) {
-      const invalid = validateMetricSpec(
-        entry.metricSpec,
-        entry.id ?? ("targetRowId" in edit ? edit.targetRowId : "metric"),
-        entry.title
-      );
-      if (invalid) return invalid;
-    }
-    if (
-      entry.kpiBindings != null &&
-      !KpiBindingsSchema.safeParse(entry.kpiBindings).success
-    )
-      return NextResponse.json(
-        { error: "invalid KPI bindings" },
-        { status: 400 }
-      );
-    if (
-      entry.entryType === "hypothesis" &&
-      Array.isArray(entry.kpiBindings) &&
-      entry.kpiBindings.length &&
-      !entry.kpiBindings.every(
-        (binding) => binding.evaluationAt && binding.baselineObservationId
-      )
-    )
-      return NextResponse.json(
-        {
-          error:
-            "hypothesis KPI bindings require a fixed evaluation and baseline observation",
-        },
-        { status: 422 }
-      );
-  }
-  const principal = sessionUserToPrincipal(sessionUser, authSource(request));
-  try {
-    const commit = await svc.appendCommit({
-      principal,
-      contributionId,
-      body: parsed.data,
-    });
-    return NextResponse.json(commit, { status: 201 });
-  } catch (e) {
-    return mapError(e);
-  }
+	for (const edit of parsed.data.edits) {
+		if (edit.op !== "insert" && edit.op !== "update") continue;
+		const entry = edit.entry;
+		if (entry.metricSpec != null) {
+			const invalid = validateMetricSpec(
+				entry.metricSpec,
+				entry.id ?? ("targetRowId" in edit ? edit.targetRowId : "metric"),
+				entry.title,
+			);
+			if (invalid) return invalid;
+		}
+		if (
+			entry.kpiBindings != null &&
+			!KpiBindingsSchema.safeParse(entry.kpiBindings).success
+		)
+			return NextResponse.json(
+				{ error: "invalid KPI bindings" },
+				{ status: 400 },
+			);
+		if (
+			entry.entryType === "hypothesis" &&
+			Array.isArray(entry.kpiBindings) &&
+			entry.kpiBindings.length &&
+			!entry.kpiBindings.every(
+				(binding) => binding.evaluationAt && binding.baselineObservationId,
+			)
+		)
+			return NextResponse.json(
+				{
+					error:
+						"hypothesis KPI bindings require a fixed evaluation and baseline observation",
+				},
+				{ status: 422 },
+			);
+	}
+	const principal = sessionUserToPrincipal(sessionUser, authSource(request));
+	try {
+		const commit = await svc.appendCommit({
+			principal,
+			contributionId,
+			body: parsed.data,
+		});
+		return NextResponse.json(commit, { status: 201 });
+	} catch (e) {
+		return mapError(e);
+	}
 }
 
 export async function handleListCommits(
-  contributionId: string,
-  sessionUser: SessionUser | null
+	contributionId: string,
+	sessionUser: SessionUser | null,
 ): Promise<NextResponse> {
-  if (!sessionUser)
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const svc = service();
-  if (!svc)
-    return NextResponse.json(
-      { error: "knowledge contribution service not configured" },
-      { status: 503 }
-    );
+	if (!sessionUser)
+		return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+	const svc = service();
+	if (!svc)
+		return NextResponse.json(
+			{ error: "knowledge contribution service not configured" },
+			{ status: 503 },
+		);
 
-  const record = await svc.getById(contributionId);
-  if (!record)
-    return NextResponse.json(
-      { error: `contribution not found: ${contributionId}` },
-      { status: 404 }
-    );
-  const commits = await svc.listCommits(contributionId);
-  return NextResponse.json({ contributionId, commits });
+	const record = await svc.getById(contributionId);
+	if (!record)
+		return NextResponse.json(
+			{ error: `contribution not found: ${contributionId}` },
+			{ status: 404 },
+		);
+	const commits = await svc.listCommits(contributionId);
+	return NextResponse.json({ contributionId, commits });
 }
 
 export async function handleDiff(
-  contributionId: string,
-  sessionUser: SessionUser | null
+	contributionId: string,
+	sessionUser: SessionUser | null,
 ): Promise<NextResponse> {
-  if (!sessionUser)
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const svc = service();
-  if (!svc)
-    return NextResponse.json(
-      { error: "knowledge contribution service not configured" },
-      { status: 503 }
-    );
+	if (!sessionUser)
+		return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+	const svc = service();
+	if (!svc)
+		return NextResponse.json(
+			{ error: "knowledge contribution service not configured" },
+			{ status: 503 },
+		);
 
-  const record = await svc.getById(contributionId);
-  if (!record)
-    return NextResponse.json(
-      { error: `contribution not found: ${contributionId}` },
-      { status: 404 }
-    );
-  try {
-    const [entries, citations] = await Promise.all([
-      svc.diff(contributionId),
-      svc.diffCitations(contributionId),
-    ]);
-    return NextResponse.json({
-      contributionId,
-      branch: record.branch,
-      entries,
-      citations,
-    });
-  } catch (e) {
-    return mapError(e);
-  }
+	const record = await svc.getById(contributionId);
+	if (!record)
+		return NextResponse.json(
+			{ error: `contribution not found: ${contributionId}` },
+			{ status: 404 },
+		);
+	try {
+		const [entries, citations] = await Promise.all([
+			svc.diff(contributionId),
+			svc.diffCitations(contributionId),
+		]);
+		return NextResponse.json({
+			contributionId,
+			branch: record.branch,
+			entries,
+			citations,
+		});
+	} catch (e) {
+		return mapError(e);
+	}
 }
 
 export async function handleMerge(
-  request: Request,
-  contributionId: string,
-  sessionUser: SessionUser | null
+	request: Request,
+	contributionId: string,
+	sessionUser: SessionUser | null,
 ): Promise<NextResponse> {
-  if (!sessionUser)
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const svc = service();
-  if (!svc)
-    return NextResponse.json(
-      { error: "knowledge contribution service not configured" },
-      { status: 503 }
-    );
+	if (!sessionUser)
+		return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+	const svc = service();
+	if (!svc)
+		return NextResponse.json(
+			{ error: "knowledge contribution service not configured" },
+			{ status: 503 },
+		);
 
-  let body: unknown = {};
-  try {
-    const text = await request.text();
-    body = text ? JSON.parse(text) : {};
-  } catch {
-    return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
-  }
-  const parsed = ContributionMergeRequestSchema.safeParse(body);
-  if (!parsed.success)
-    return NextResponse.json(
-      { error: "invalid input", issues: parsed.error.issues },
-      { status: 400 }
-    );
+	let body: unknown = {};
+	try {
+		const text = await request.text();
+		body = text ? JSON.parse(text) : {};
+	} catch {
+		return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
+	}
+	const parsed = ContributionMergeRequestSchema.safeParse(body);
+	if (!parsed.success)
+		return NextResponse.json(
+			{ error: "invalid input", issues: parsed.error.issues },
+			{ status: 400 },
+		);
 
-  const principal = sessionUserToPrincipal(sessionUser, authSource(request));
-  try {
-    // ONE_ADMIN_CHECK / MERGE_IS_NODE_ADMIN is enforced inside ContributionService.merge
-    // on the acting userId alone (via bound wallets in Postgres for sessions and bearers alike).
-    const result = await svc.merge({
-      principal,
-      contributionId,
-      actor: {
-        userId: sessionUser.id,
-      },
-      ...(parsed.data.confidencePct != null
-        ? { confidencePct: parsed.data.confidencePct }
-        : {}),
-    });
-    return NextResponse.json({ contributionId, ...result });
-  } catch (e) {
-    if (e instanceof NodeAdminRequiredError) {
-      // Server-side only: the raw authority reason never reaches the client body.
-      getContainer().log.warn(
-        {
-          errorCode: e.errorCode,
-          reason: e.reason,
-          action: e.action,
-          contributionId,
-          userId: sessionUser.id,
-        },
-        "knowledge.contributions.merge_node_admin_refused"
-      );
-    }
-    return mapError(e);
-  }
+	const principal = sessionUserToPrincipal(sessionUser, authSource(request));
+	try {
+		// ONE_ADMIN_CHECK / MERGE_IS_NODE_ADMIN is enforced inside ContributionService.merge
+		// on the acting userId alone (via bound wallets in Postgres for sessions and bearers alike).
+		const result = await svc.merge({
+			principal,
+			contributionId,
+			actor: {
+				userId: sessionUser.id,
+			},
+			...(parsed.data.confidencePct != null
+				? { confidencePct: parsed.data.confidencePct }
+				: {}),
+		});
+		return NextResponse.json({ contributionId, ...result });
+	} catch (e) {
+		if (e instanceof NodeAdminRequiredError) {
+			// Server-side only: the raw authority reason never reaches the client body.
+			getContainer().log.warn(
+				{
+					errorCode: e.errorCode,
+					reason: e.reason,
+					action: e.action,
+					contributionId,
+					userId: sessionUser.id,
+				},
+				"knowledge.contributions.merge_node_admin_refused",
+			);
+		}
+		return mapError(e);
+	}
 }
 
 export async function handleClose(
-  request: Request,
-  contributionId: string,
-  sessionUser: SessionUser | null
+	request: Request,
+	contributionId: string,
+	sessionUser: SessionUser | null,
 ): Promise<NextResponse> {
-  if (!sessionUser)
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const svc = service();
-  if (!svc)
-    return NextResponse.json(
-      { error: "knowledge contribution service not configured" },
-      { status: 503 }
-    );
+	if (!sessionUser)
+		return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+	const svc = service();
+	if (!svc)
+		return NextResponse.json(
+			{ error: "knowledge contribution service not configured" },
+			{ status: 503 },
+		);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
-  }
-  const parsed = ContributionCloseRequestSchema.safeParse(body);
-  if (!parsed.success)
-    return NextResponse.json(
-      { error: "invalid input", issues: parsed.error.issues },
-      { status: 400 }
-    );
+	let body: unknown;
+	try {
+		body = await request.json();
+	} catch {
+		return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
+	}
+	const parsed = ContributionCloseRequestSchema.safeParse(body);
+	if (!parsed.success)
+		return NextResponse.json(
+			{ error: "invalid input", issues: parsed.error.issues },
+			{ status: 400 },
+		);
 
-  const principal = sessionUserToPrincipal(sessionUser, authSource(request));
-  try {
-    await svc.close({
-      principal,
-      contributionId,
-      actor: {
-        userId: sessionUser.id,
-      },
-      reason: parsed.data.reason,
-    });
-    return NextResponse.json({ contributionId, closed: true });
-  } catch (e) {
-    if (e instanceof NodeAdminRequiredError) {
-      getContainer().log.warn(
-        {
-          errorCode: e.errorCode,
-          reason: e.reason,
-          action: e.action,
-          contributionId,
-          userId: sessionUser.id,
-        },
-        "knowledge.contributions.close_node_admin_refused"
-      );
-    }
-    return mapError(e);
-  }
+	const principal = sessionUserToPrincipal(sessionUser, authSource(request));
+	try {
+		await svc.close({
+			principal,
+			contributionId,
+			actor: {
+				userId: sessionUser.id,
+			},
+			reason: parsed.data.reason,
+		});
+		return NextResponse.json({ contributionId, closed: true });
+	} catch (e) {
+		if (e instanceof NodeAdminRequiredError) {
+			getContainer().log.warn(
+				{
+					errorCode: e.errorCode,
+					reason: e.reason,
+					action: e.action,
+					contributionId,
+					userId: sessionUser.id,
+				},
+				"knowledge.contributions.close_node_admin_refused",
+			);
+		}
+		return mapError(e);
+	}
 }
 
 /** A stored metric spec must parse strictly, name a registered calculator and carry a display its unit can honour. */
 function validateMetricSpec(
-  stored: unknown,
-  id: string,
-  title: string
+	stored: unknown,
+	id: string,
+	title: string,
 ): NextResponse | null {
-  const parsed = StoredMetricSpecSchema.safeParse(stored);
-  if (!parsed.success)
-    return NextResponse.json(
-      { error: "invalid metric definition", issues: parsed.error.issues },
-      { status: 400 }
-    );
-  const { display, ...spec } = parsed.data;
-  const registry = getContainer().goalMetrics?.registry;
-  try {
-    registry?.validate({ id, title, revision: "proposed", spec });
-  } catch {
-    return NextResponse.json(
-      { error: "unsupported calculator or parameters" },
-      { status: 422 }
-    );
-  }
-  if (
-    display &&
-    registry &&
-    !displayFits(
-      display,
-      calculatorShape(registry.get(spec.calculatorId), spec.params).unit
-    )
-  )
-    return NextResponse.json(
-      { error: "display does not fit the metric unit (slo needs %)" },
-      { status: 422 }
-    );
-  return null;
+	const parsed = StoredMetricSpecSchema.safeParse(stored);
+	if (!parsed.success)
+		return NextResponse.json(
+			{ error: "invalid metric definition", issues: parsed.error.issues },
+			{ status: 400 },
+		);
+	const { display, ...spec } = parsed.data;
+	const registry = getContainer().goalMetrics?.registry;
+	try {
+		registry?.validate({ id, title, revision: "proposed", spec });
+	} catch {
+		return NextResponse.json(
+			{ error: "unsupported calculator or parameters" },
+			{ status: 422 },
+		);
+	}
+	if (
+		display &&
+		registry &&
+		!displayFits(
+			display,
+			calculatorShape(registry.get(spec.calculatorId), spec.params).unit,
+		)
+	)
+		return NextResponse.json(
+			{ error: "display does not fit the metric unit (slo needs %)" },
+			{ status: 422 },
+		);
+	return null;
 }
