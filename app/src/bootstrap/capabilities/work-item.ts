@@ -27,9 +27,11 @@ import type {
   EnvelopeDegradedEvent,
   ItemLinksPort,
   MoveReadingPort,
+  WorkItem,
   WorkItemArtifactDeps,
   WorkItemCommandPort,
   WorkItemQueryPort,
+  WorkItemRankPolicyInput,
   WorkItemSortBy,
   WorkItemStatus,
   WorkItemType,
@@ -41,7 +43,7 @@ import {
   judgeMoveSummaries,
   recordWorkItemArtifact,
   toWorkItemId,
-  toWorkItemDto as toWorkItemInfo,
+  toWorkItemDto,
   toWorkItemsPatchInput,
   WORK_ITEM_SORT_FIELDS,
 } from "@cogni/work-items";
@@ -71,6 +73,8 @@ export interface WorkItemCapabilityDeps {
   readonly links?: ItemLinksPort | undefined;
   /** One event per degraded envelope part (chain or links). */
   readonly log?: ((event: EnvelopeDegradedEvent) => void) | undefined;
+  /** Optional active ranking policy applied when mapping items to DTOs. */
+  readonly rankPolicy?: WorkItemRankPolicyInput | undefined;
 }
 
 /** The patch `set` without explicit-undefined keys (the route facade drops them the same way). */
@@ -85,6 +89,8 @@ export function createWorkItemCapability(
   deps: WorkItemCapabilityDeps,
 ): WorkItemCapability {
   const { workItemQuery } = deps;
+  const toWorkItemInfo = (item: WorkItem): WorkItemInfo =>
+    toWorkItemDto(item, deps.rankPolicy);
 
   const page: NonNullable<WorkItemCapability["queryPage"]> = async (params) => {
     const result = await (

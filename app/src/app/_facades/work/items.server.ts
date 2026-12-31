@@ -303,7 +303,9 @@ export async function listWorkItems(
   try {
     const result = await container.doltgresWorkItems.list(queryShared);
     return {
-      items: result.items.map(toDto),
+      items: result.items.map((item) =>
+        toDto(item, container.workItemRankPolicy),
+      ),
       pageInfo: result.pageInfo,
       ...(result.pageInfo.endCursor !== null && {
         nextCursor: result.pageInfo.endCursor,
@@ -315,7 +317,9 @@ export async function listWorkItems(
   try {
     const result = await container.workItemQuery.list(queryShared);
     return {
-      items: result.items.map(toDto),
+      items: result.items.map((item) =>
+        toDto(item, container.workItemRankPolicy),
+      ),
       pageInfo: {
         endCursor: result.nextCursor ?? null,
         hasMore: result.nextCursor !== undefined,
@@ -386,7 +390,11 @@ export async function listWorkSummaries(
     const result = await container.workItemQuery.list(query);
     return {
       items: await withSummaryReadings(
-        result.items.map((item) => WorkItemSummarySchema.parse(toDto(item))),
+        result.items.map((item) =>
+          WorkItemSummarySchema.parse(
+            toDto(item, container.workItemRankPolicy),
+          ),
+        ),
         options,
       ),
       pageInfo: {
@@ -514,14 +522,20 @@ export async function getWorkItem(
   // Doltgres returns null, so unimported legacy IDs still resolve during transition.
   try {
     const item = await container.doltgresWorkItems.get(toWorkItemId(id));
-    if (item) return await withItemEnvelope(toDto(item), options);
+    if (item)
+      return await withItemEnvelope(
+        toDto(item, container.workItemRankPolicy),
+        options,
+      );
   } catch (e) {
     if ((e as Error)?.name !== "DoltgresNotConfiguredError") {
       rethrowBackendError(e);
     }
   }
   const mdItem = await container.workItemQuery.get(id as WorkItemId);
-  return mdItem ? withItemEnvelope(toDto(mdItem), options) : null;
+  return mdItem
+    ? withItemEnvelope(toDto(mdItem, container.workItemRankPolicy), options)
+    : null;
 }
 
 export async function createWorkItem(
@@ -536,7 +550,9 @@ export async function createWorkItem(
       toWorkItemsCreateInput(input),
       attribution,
     );
-    return await withMoveReadings(toDto(created));
+    return await withMoveReadings(
+      toDto(created, container.workItemRankPolicy),
+    );
   } catch (e) {
     rethrowBackendError(e);
   }
@@ -555,7 +571,9 @@ export async function patchWorkItem(
       attribution,
     );
     if (!patched) throw new WorkItemNotFoundError(input.id);
-    return await withMoveReadings(toDto(patched));
+    return await withMoveReadings(
+      toDto(patched, container.workItemRankPolicy),
+    );
   } catch (e) {
     rethrowBackendError(e);
   }
