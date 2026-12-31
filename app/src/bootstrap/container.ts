@@ -14,8 +14,10 @@
 
 import { PostgresWorkItemLeaseAdapter } from "@cogni/work-items/adapters/postgres";
 import {
-  createWorkItemWriters,
+  type CompiledWorkItemRankPolicy,
   createRunAttribution,
+  createWorkItemWriters,
+  resolveWorkItemRankPolicy,
   runAttribution,
 } from "@cogni/work-items";
 import { trace } from "@opentelemetry/api";
@@ -239,6 +241,7 @@ import {
   getScopeId,
   getStewardWalletConfig,
 } from "@/shared/config";
+import { nodeExtensions } from "@/node-extensions";
 import { serverEnv } from "@/shared/env/server-env";
 import { EVENT_NAMES, logEvent, makeLogger } from "@/shared/observability";
 import { USDC_TOKEN_ADDRESS } from "@/shared/web3";
@@ -342,6 +345,8 @@ export interface Container {
   doltgresWorkItems: WorkItemsDoltgresPort;
   /** Immutable triage, review, validation and closeout artifacts (task.0028); undefined when DOLTGRES_URL is not set. */
   workItemArtifacts: WorkItemArtifactDeps | undefined;
+  /** Compiled active work-item ranking policy (`nodeExtensions.workItemRankPolicy`, defaulting to 6-axis WSJF). */
+  readonly workItemRankPolicy: CompiledWorkItemRankPolicy;
   /** Write-time daily counters of agent atom reads (story.0061): batched, never blocks or fails the caller. */
   knowledgeReadCounter: KnowledgeReadCounter;
   /** Run event streaming — publish/subscribe via Redis Streams */
@@ -587,6 +592,11 @@ function createContainer(): Container {
     "container initialized",
   );
 
+  // Fail closed at boot if the declared ranking policy is invalid.
+  const workItemRankPolicy = resolveWorkItemRankPolicy(
+    nodeExtensions.workItemRankPolicy,
+  );
+
   // Initialize PostHog product analytics (required — env validated at boot)
   if (env.POSTHOG_API_KEY && env.POSTHOG_HOST) {
     initAnalytics({
@@ -794,6 +804,7 @@ function createContainer(): Container {
   // WorkItemCapability for AI tools (delegates to markdown adapter ports)
   const workItemAdapter = new MarkdownWorkItemAdapter(
     env.COGNI_REPO_ROOT ?? "/nonexistent",
+    { rankPolicy: workItemRankPolicy },
   );
   // story.0033: the work-items `moves` ports over this node's metrics service.
   // `goalMetrics` and `knowledgeStorePort` are assigned below and read only at call time.
@@ -821,6 +832,7 @@ function createContainer(): Container {
     // this node's Doltgres work items; `doltgresWorkItems` is assigned below and
     // read only at call time.
     backlogReader: { list: (query) => doltgresWorkItems.list(query) },
+    rankPolicy: workItemRankPolicy,
   });
 
   // ScheduleCapability for AI tools (reads subjectUserId from ALS at invocation time)
@@ -901,6 +913,7 @@ function createContainer(): Container {
       // unauthenticated GitHub read, and an inbox's head and merge state locally on the knowledge pool.
       prFacts: createPrFactsPort(),
       inboxes: createDoltgresInboxStates(doltClient),
+      rankPolicy: workItemRankPolicy,
       ...(prRepos.repos.length ? { prRepos: prRepos.repos } : {}),
       ...(env.APP_BASE_URL
         ? { hubOrigin: new URL(env.APP_BASE_URL).origin }
@@ -1337,6 +1350,7 @@ function createContainer(): Container {
     workItemQuery: workItemAdapter,
     doltgresWorkItems,
     workItemArtifacts,
+    workItemRankPolicy,
     runStream,
     nodeStream,
     get webhookRegistrations() {
